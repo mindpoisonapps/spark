@@ -287,6 +287,7 @@ body.inchat{overflow:hidden}
 .logo .wmt,.wmt{display:none!important}
 body.hasme .logo .wm{display:none}
 body.hasme .meb{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='white' d='M68 8Q63 40 66 45Q70 51 96 50Q70 58 64 64Q57 71 52 96Q50 68 45 63Q40 58 18 62Q40 50 47 43Q55 34 68 8Z'/%3E%3Cpath fill='none' stroke='white' stroke-width='6' stroke-linecap='round' d='M28 40L10 31M40 27L32 8M30 76L15 89'/%3E%3C/svg%3E") center/28px no-repeat;opacity:.9}body.hasme .meb .av{display:none}
+.drp .dlg{padding:0 10px 12px;color:#fff;line-height:0}.drp .dlg svg{width:34px;height:34px;opacity:.85}
 </style>
 </head>
 <body>
@@ -583,7 +584,7 @@ const msgs=async()=>(await all('msgs')).sort((a,b)=>a.t-b.t);
 function applyG(u){document.title=u&&u.ghost&&u.gs&&u.gs.name?u.gs.name:'Spark'}
 function meBtn(){const b=$('meb');if(!b||!me)return;const g=me+'|'+(AVT[me]||'');if(b.dataset.s===g&&b.firstChild)return;b.dataset.s=g;b.innerHTML=av(me)+'<i class="bdg" data-b="menu" hidden></i>';updBadge()}
 async function openDrawer(){if(!me)return;await cacheN();const d=$('dr'),I={prof:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',notif:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21a2 2 0 0 0 4 0"/>',inbox:'<path d="M4 5h16v11H9l-5 4z"/>',map:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',set:'<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>'},it=(t,l,b)=>`<button class="dri" ${b?`data-b="${b}" data-l="${l}" `:''}onclick="go('${t}')"><svg viewBox="0 0 24 24" aria-hidden="true">${I[t]}</svg><span>${l}</span>${b?'<i class="bdg" hidden></i>':''}</button>`;
-d.querySelector('.drp').innerHTML=`<div class="who">${av(me)}<div><b>${dl(me)}</b></div></div>`+it('prof','Profile')+it('notif','Alerts','notif')+it('inbox','Inbox','inbox')+(decoy?'':it('map','Map')+it('set','Settings'));d.hidden=false;updBadge()}
+d.querySelector('.drp').innerHTML=`<div class="dlg" role="img" aria-label="Spark"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M68 8Q63 40 66 45Q70 51 96 50Q70 58 64 64Q57 71 52 96Q50 68 45 63Q40 58 18 62Q40 50 47 43Q55 34 68 8Z"/><path fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" d="M28 40L10 31M40 27L32 8M30 76L15 89"/></svg></div><div class="who">${av(me)}<div><b>${dl(me)}</b></div></div>`+it('prof','Profile')+it('notif','Alerts','notif')+it('inbox','Inbox','inbox')+(decoy?'':it('map','Map')+it('set','Settings'));d.hidden=false;updBadge()}
 function closeDrawer(){const d=$('dr');if(d)d.hidden=true}
 async function updBadge(){if(!me)return;const u=await U(me);if(!u)return;const n=decoy?0:(await msgs()).filter(m=>m.b===me&&!m.read).length,a=decoy?0:(u.notif||[]).filter(v=>v.t>(u.nSeen||0)&&!(u.blocked||[]).includes(v.by)).length;setB('inbox','Inbox',n);setB('notif','Alerts',a);setB('menu','Menu',n+a)}
 function setB(t,l,n){document.querySelectorAll(`[data-b=${t}]`).forEach(b=>{const i=b.matches('.bdg')?b:b.querySelector('.bdg');if(!i)return;i.hidden=!n;i.textContent=n>99?'99+':n;if(b.dataset.l)b.setAttribute('aria-label',n?`${b.dataset.l}, ${n} new`:b.dataset.l)})}
