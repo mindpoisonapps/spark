@@ -277,8 +277,8 @@ requestAnimationFrame(draw);
 
 const dbp=new Promise((ok,no)=>{const r=indexedDB.open('vampspace',3);r.onupgradeneeded=()=>{const d=r.result;[['users','name'],['posts','id'],['msgs','id'],['stories','id']].forEach(([n,k])=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:k})})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const tx=async(s,m,f)=>{const d=await dbp;return new Promise((ok,no)=>{const t=d.transaction(s,m),q=f(t.objectStore(s));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)})};
-const put=(s,v)=>tx(s,'readwrite',o=>o.put(v));
-const get=(s,k)=>tx(s,'readonly',o=>o.get(k));
+let put=(s,v)=>tx(s,'readwrite',o=>o.put(v));
+let get=(s,k)=>tx(s,'readonly',o=>o.get(k));
 const all=s=>tx(s,'readonly',o=>o.getAll());
 let del=(s,k)=>{if(s==='posts'&&MU[k]){URL.revokeObjectURL(MU[k]);delete MU[k]}return tx(s,'readwrite',o=>o.delete(k))};
 const hash=async s=>{if(window.crypto&&crypto.subtle){return[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('')}let h=5381;for(const c of s)h=((h<<5)+h+c.charCodeAt(0))|0;return String(h)};
@@ -324,7 +324,7 @@ function remPref(){try{return localStorage.getItem('vs_rem')!=='0'}catch(e){retu
 function authView(){
 applySet(null);
 $('nav').hidden=true;$('meb').hidden=true;closeDrawer();document.body.classList.remove('hasme');
-$('app').innerHTML=`<div class="logo" style="margin-top:28px">${WM}</div><div class="card"><input id="u" placeholder="Username" autocapitalize="none" autocomplete="username" aria-label="Username" value="${esc(lastU())}" onkeydown="if(event.key==='Enter')$('p').focus()"><input id="p" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')auth(0)"><label class="chk"><input id="rm" type="checkbox" ${remPref()?'checked':''}>Remember me on this device</label><div class="err" id="e"></div><div class="row"><button onclick="auth(0)">Log in</button><button class="alt" onclick="auth(1)">Sign up</button></div><p class="muted">Accounts live on this device until you add a backend.</p></div>`}
+$('app').innerHTML=`<div class="logo" style="margin-top:28px">${WM}</div><div class="card"><input id="u" placeholder="Username" autocapitalize="none" autocomplete="username" aria-label="Username" value="${esc(lastU())}" onkeydown="if(event.key==='Enter')$('p').focus()"><input id="p" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')auth(0)"><label class="chk"><input id="rm" type="checkbox" ${remPref()?'checked':''}>Remember me on this device</label><div class="err" id="e"></div><div class="row"><button onclick="auth(0)">Log in</button><button class="alt" onclick="auth(1)">Sign up</button></div><p class="muted"></p></div>`}
 async function auth(signup){
 const n=$('u').value.trim().toLowerCase(),p=$('p').value;
 if(!/^[a-z0-9_]{3,15}$/.test(n))return $('e').textContent='Username: 3-15 letters, numbers or _';
@@ -584,7 +584,7 @@ function endCall(){if(ms_)ms_.getTracks().forEach(t=>t.stop());ms_=null;const c=
 async function ghostOn(v){const u=await U(me);u.ghost=v;if(v&&!u.gs)u.gs={online:1,receipts:1,anon:1,search:1,region:1,blur:1,panic:0,wipe:'off',name:'Spark',pin:'',decoy:'',bill:'VP SERVICES'};await put('users',u);GS=u;applyG(u);rf()}
 async function setG(k,v){const u=await U(me);if(k==='panic'&&v&&!(u.gs||{}).pin){await rf();return msg('Set a PIN first (see Panic PINs below)')}u.gs={...(u.gs||{}),[k]:v};await put('users',u);GS=u;applyG(u);rf()}
 async function savePin(){const u=await U(me),p=$('pn').value.trim(),d=$('dc').value.trim();if(!/^\d{4,8}$/.test(p)||(d&&!/^\d{4,8}$/.test(d))||p===d)return msg('PINs are 4-8 digits, and the two must differ');u.gs={...u.gs,pin:p,decoy:d};await put('users',u);GS=u;msg('PINs saved',1)}
-async function wipeAll(){for(const m of await all('msgs'))if(m.a===me||m.b===me)await del('msgs',m.id);for(const p of await all('posts'))if(p.by===me)await del('posts',p.id);for(const t of await all('stories'))if(t.by===me)await del('stories',t.id);const u=await U(me);u.visitors=[];await put('users',u);saveDraft('');msg('Your messages, posts and visitor log were deleted from this device',1)}
+async function wipeAll(){for(const m of await all('msgs'))if(m.a===me||m.b===me)await del('msgs',m.id);for(const p of await all('posts'))if(p.by===me)await del('posts',p.id);for(const t of await all('stories'))if(t.by===me)await del('stories',t.id);const u=await U(me);u.visitors=[];await put('users',u);saveDraft('');msg('Your posts, stories and sent messages were deleted. Received messages are hidden.',1)}
 const GH=u=>{const g=u.gs||{},o=(a,c)=>a.map(v=>`<option${v===c?' selected':''}>${v}</option>`).join('');
 return[['online','Hide my online status'],['receipts','Hide read receipts (I do not send them)'],['anon','View profiles anonymously'],['search','Hide me from search and suggestions'],['region','Show only my country or region'],['blur','Blur the app in the app switcher'],['panic','Panic gesture: tap the top-right corner 3 times (or press Esc)']].map(([k,l])=>`<label class="chk"><input type="checkbox" ${g[k]?'checked':''} onchange="setG('${k}',this.checked?1:0)">${l}</label>`).join('')
 +`<div class="sec">Disguise name</div><select onchange="setG('name',this.value)">${o(['Spark','Calculator','Notes','Weather','Clock'],g.name||'Spark')}</select>`
@@ -1074,10 +1074,7 @@ const _prof=prof;prof=async function(n){
 await _prof(n);
 const h=document.querySelector('#app .card .bd');if(!h||h.querySelector('.vb'))return;
 const at=h.querySelector('.muted');if(at)at.insertAdjacentHTML('afterend',bdg(n));
-if(isAdmin&&IDS[n]){const now=BADGE[n]||'';
-h.parentElement.insertAdjacentHTML('beforeend',`<div class="chips adm" aria-label="Admin: badge"><span class="muted">Admin</span>${[['blue','Blue check'],['gold','Gold check'],['','No check']].map(([k,l])=>`<button class="${k===now?'':'alt'}" data-b="${k}">${l}</button>`).join('')}</div>`);
-h.parentElement.querySelectorAll('.adm button').forEach(b=>b.onclick=()=>shared('badge'+n,async()=>{const r=await sb.rpc('set_badge',{target:n,new_badge:b.dataset.b||null});if(r.error)throw r.error}))}};
-
+};
 /* ---------- admin panel (every action is checked again by the database) ---------- */
 const BANNED={},PATHS={};let warned5=0,toldBan=0,adTab='users',adQ='',adTick=0;
 const _pull5=pull;pull=async function(){
@@ -1126,6 +1123,127 @@ else if(adTab==='posts')btn('Delete post',()=>act('p'+x.id,async()=>{await call(
 else btn('Delete reply',()=>act('r'+x.rid,()=>call('admin_delete_reply',{rid:x.rid})),true);
 box.appendChild(d)}
 if(shown<items.length){const b=document.createElement('button');b.className='alt admore';b.textContent='Show more';b.onclick=more;box.appendChild(b)}};more()}
+
+/* ---------- profile and cover photos save as soon as they are chosen ---------- */
+async function savePhoto(k,blob){
+const say=(t,good)=>{if($('e'))msg(t,good);toast(t)};
+while(saving)await new Promise(r=>setTimeout(r,100));
+saving=1;let local=0;
+try{if(syncing)await syncing;
+const u=await U(me);u.rm={...(u.rm||{})};
+if(blob){u[k]=blob;u[k+'T']=Date.now();delete u.rm[k]}else{delete u[k];delete u[k+'T'];u.rm[k]=1}
+u.dirty=1;await put('users',u);local=1;delete EP[k];GS=u;refreshAv(await all('users'));setTimeout(meBtn,50);
+say('Saving photo…',1);
+if(!myId)throw new Error('Could not reach your shared profile');
+await pushProfile();say(blob?'Photo saved':'Photo removed',1)}
+catch(e){say((local?'Saved on this phone only: ':'Photo not saved: ')+(e.message||'check your connection'))}
+finally{saving=0;lastSync=0}}
+const _epPick=epPick;epPick=async function(k,inp){await _epPick(k,inp);if(EP[k])await savePhoto(k,EP[k])};
+const _epRm=epRm;epRm=async function(k){_epRm(k);await savePhoto(k,null)};
+
+/* ---------- everything follows the account: private data, messages, alerts, stories ---------- */
+// Ghost-mode PINs, live location and visitor logs are deliberately left on the device.
+const UDK=['saved','pin','blocked','muted','protect','set','nSeen','hidden'];
+const udPick=u=>JSON.stringify(UDK.map(k=>u[k]===undefined?null:u[k]));
+const udObj=u=>Object.fromEntries(UDK.filter(k=>u[k]!==undefined).map(k=>[k,u[k]]));
+let udFor='',udLast='',udTimer=0,udQueue=Promise.resolve(),hasLoc=false;
+const warnedT={},need=(k,e)=>{if(!warnedT[k]){warnedT[k]=1;toast('Cloud save for '+k+' needs the database update')}};
+const uid=async()=>{const s=(await sb.auth.getSession()).data.session;return s&&s.user.id};
+
+function pushUD(){clearTimeout(udTimer);udQueue=udQueue.then(async()=>{const n=me;if(!n||udFor!==n)return;const u=await U(n),sent=udPick(u);
+const r=await sb.from('user_data').upsert({user_id:await uid(),data:udObj(u)});if(r.error)return toast('Not saved to the cloud yet. Check your connection.');
+const v=await U(n);if(udPick(v)===sent){delete v.udDirty;await _putUD('users',v)}}).catch(()=>toast('Not saved to the cloud yet. Check your connection.'));return udQueue}
+const _putUD=put;put=async function(s,v){
+if(s==='users'&&me&&v.name===me&&udFor===me&&udPick(v)!==udLast){udLast=udPick(v);v.udDirty=1;clearTimeout(udTimer);udTimer=setTimeout(pushUD,300)}
+return _putUD(s,v)};
+
+async function pullUD(){const id=await uid();if(!id||!me)return;
+const r=await sb.from('user_data').select('data').eq('user_id',id).maybeSingle();if(r.error)return need('settings',r.error);
+const u=await U(me);if(!u)return;
+if(r.data&&!u.udDirty){for(const k of UDK){if(r.data.data[k]===undefined)delete u[k];else u[k]=r.data.data[k]}}
+udLast=udPick(u);udFor=me;
+if(!r.data||u.udDirty){u.udDirty=1;await _putUD('users',u);await pushUD()}else await _putUD('users',u);
+applySet(u)}
+
+const namesById=()=>Object.fromEntries(Object.entries(IDS).map(([n,i])=>[i,n]));
+let msgRun=null;
+function pullMsgs(){return msgRun||(msgRun=(async()=>{
+const r=await every(()=>sb.from('messages').select('id,sender,recipient,body,read,created_at'),['id']);if(r.error)return need('messages',r.error);
+const names=namesById(),hidden=(await U(me)).hidden||[],seen_=new Set();
+for(const m of r.data){const a=names[m.sender],b=names[m.recipient],id='sb'+m.id;if(!a||!b||(a!==me&&b!==me)||hidden.includes(id))continue;seen_.add(id);const old=await get('msgs',id);
+await put('msgs',{id,a,b,text:m.body,t:Date.parse(m.created_at),read:m.read||(old&&old.read)?1:0})}
+for(const m of await all('msgs'))if(isCloud(m.id)&&(m.a===me||m.b===me)&&!seen_.has(m.id))await tx('msgs','readwrite',o=>o.delete(m.id))})().finally(()=>msgRun=null))}
+
+async function pullAlerts(){
+const r=await every(()=>sb.from('notifications').select('id,recipient,actor,kind,post_id,body,created_at'),['id']);if(r.error)return need('alerts',r.error);
+const names=namesById(),id=await uid(),once={},list_=[];
+for(const x of r.data.filter(x=>x.recipient===id&&names[x.actor]).sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at))){const by=names[x.actor],pid=x.post_id?'sb'+x.post_id:null;
+if(x.kind!=='reply'&&x.kind!=='mention'){const key=x.kind+by+pid;if(once[key])continue;once[key]=1}
+list_.push({k:x.kind,by,pid,t:Date.parse(x.created_at),x:x.body})}
+const u=await U(me);u.notif=list_;await put('users',u)}
+
+async function pullStories(){
+const r=await every(()=>sb.from('stories').select('id,user_id,body,bg,media_path,media_type,created_at,expires_at'),['id']);if(r.error)return need('stories',r.error);
+const names=namesById(),live=new Set();
+for(const s of r.data){const by=names[s.user_id],id='sb'+s.id,exp=Date.parse(s.expires_at);if(!by||exp<=Date.now())continue;
+let old=await get('stories',id),media=old&&old.media||null;
+if(s.media_path&&!media){const d=await sb.storage.from('media').download(s.media_path);if(d.error)continue;media=d.data}
+live.add(id);if(!old)await put('stories',{id,by,t:Date.parse(s.created_at),exp,media,path:s.media_path,text:s.body,bg:SBG.includes(s.bg)?s.bg:SBG[0]})}
+for(const s of await all('stories'))if(isCloud(s.id)&&!live.has(s.id))await tx('stories','readwrite',o=>o.delete(s.id))}
+
+const _pullAll=pull;pull=async function(){
+await pullUD();
+await _pullAll();
+const r=await every(()=>sb.from('profiles').select('id,username,loc,web'),['id']);
+hasLoc=!r.error;
+if(r.error)need('profile details',r.error);else for(const x of r.data){if(!NAME_OK.test(x.username))continue;const u=await U(x.username);if(!u||(x.username===me&&(u.dirty||saving)))continue;
+for(const k of['loc','web'])if(x.username!==me||x[k]||u.locSynced)u[k]=x[k]||'';if(x.username===me&&(x.loc||x.web))u.locSynced=1;await put('users',u)}
+for(const job of[pullMsgs,pullAlerts,pullStories])await job();
+setTimeout(()=>{updBadge();trayR()})};
+
+const _pushProfile=pushProfile;pushProfile=async function(){
+await _pushProfile();if(!hasLoc)return;
+const u=await U(me),r=await sb.from('profiles').update({loc:(u.loc||'').slice(0,30),web:(u.web||'').slice(0,60)}).eq('id',myId).select('id').single();if(r.error)throw r.error;u.locSynced=1;await put('users',u)};
+
+const _notify=notify;notify=async function(to,k,pid,txt){
+if(!to||to===me||decoy)return;if(!IDS[to]||!myId)return _notify(to,k,pid,txt);
+await sb.from('notifications').insert({recipient:IDS[to],kind:k,post_id:pid&&isCloud(pid)?Number(String(pid).slice(2)):null,body:txt?String(txt).slice(0,80):''})};
+
+let sending=0;
+const _sendM=sendM;sendM=async function(n){
+if(!IDS[n])return _sendM(n);const box=$('mt'),text=box&&box.value.trim();if(!text||sending)return;sending=1;
+try{const r=await sb.from('messages').insert({recipient:IDS[n],body:text});if(r.error)return toast('Message not sent: '+r.error.message);
+box.value='';if(msgRun)await msgRun;await pullMsgs();await drawM(n)}finally{sending=0}};
+let chatAt=0;
+const _drawM=drawM;drawM=async function(n){
+if(me&&IDS[n]&&$('ml')&&Date.now()-chatAt>2500){chatAt=Date.now();try{await pullMsgs()}catch(e){}}
+await _drawM(n);
+if(!me||!IDS[n]||!$('ml'))return;const u=await U(me);
+if(!G(u,'receipts')&&(await all('msgs')).some(m=>isCloud(m.id)&&m.a===n&&m.b===me))await sb.from('messages').update({read:true}).eq('sender',IDS[n]).eq('recipient',myId).eq('read',false)};
+
+let storyBusy=0;
+const _scPost=scPost;scPost=async function(){
+if(storyBusy||busy)return;const f=$('scf').files[0],text=$('sct').value.trim(),er=$('sce'),b=$('scpb');
+if(!f&&!text){er.textContent='Add a photo, video or some text';return}
+storyBusy=1;b.disabled=true;er.textContent='Uploading…';let path=null;
+try{await sync();if(!myId)throw new Error('Could not reach the server');let type=null;
+if(f){const file=f.type.startsWith('image/')&&f.type!=='image/gif'?await shrink(f,1600):f;type=file.type;if(!EXT[type])throw new Error('Use a photo, GIF, MP4, WebM or MOV file');if(file.size>30*1048576)throw new Error('That file is over 30 MB');
+const name=myId+'/story-'+Date.now()+'.'+EXT[type],up=await sb.storage.from('media').upload(name,file,{contentType:type});if(up.error)throw up.error;path=name}
+const r=await sb.from('stories').insert({body:text,bg:SC.bg,media_path:path,media_type:type});if(r.error)throw r.error;
+path=null;scClose();await sync(true);trayR()}
+catch(e){if(path)await sb.storage.from('media').remove([path]);er.textContent='Could not share that story: '+(e.message||'check your connection');b.disabled=false}finally{storyBusy=0}};
+
+const _delAll=del;del=async function(s,k){
+if((s==='msgs'||s==='stories')&&isCloud(k)){const x=await get(s,k),id=String(k).slice(2);
+if(x&&s==='msgs'){if(x.a===me){const r=await sb.from('messages').delete().eq('id',id);if(r.error){toast('Delete failed');throw r.error}}else{const u=await U(me);u.hidden=[...new Set([...(u.hidden||[]),k])];await put('users',u)}}
+if(x&&s==='stories'&&x.by===me){const r=await sb.from('stories').delete().eq('id',id);if(r.error){toast('Delete failed');throw r.error}if(x.path)await sb.storage.from('media').remove([x.path])}}
+return _delAll(s,k)};
+
+// After logging out, nothing may be uploaded until the cloud copy has been read again.
+const _logoutAll=logout;logout=function(){clearTimeout(udTimer);udFor='';udLast='';_logoutAll()};
+
+// Check for new activity while the app is open.
+setInterval(()=>{if(me&&!document.hidden)sync(true)},30000);
 
 (async()=>{try{const s=sb&&(await sb.auth.getSession()).data.session;if(s)return await enter(s.user)}catch(e){}authView()})();
 </script>
