@@ -290,7 +290,7 @@ const ago=t=>{const s=(Date.now()-t)/1e3;if(s<60)return'now';if(s<3600)return(s/
 const ts=t=>`<span class="muted" title="${esc(new Date(t).toLocaleString())}">${ago(t)}</span>`;
 /* one object URL per post / cover, reused across re-renders and revoked when replaced or deleted */
 const MU={},CU={};
-const mu=p=>MU[p.id]||(MU[p.id]=URL.createObjectURL(p.media));
+let mu=p=>p.media.url||MU[p.id]||(MU[p.id]=URL.createObjectURL(p.media));
 const cov=x=>{const c=CU[x.name];if(!x.cover){if(c){URL.revokeObjectURL(c.u);delete CU[x.name]}return''}if(c&&c.t===x.coverT)return c.u;if(c)URL.revokeObjectURL(c.u);const u=URL.createObjectURL(x.cover);CU[x.name]={u,t:x.coverT};return u};
 const IC={rp:'<path d="M4 5h16v11H9l-5 4z"/>',rt:'<path d="M7 7h11l-3-3M17 17H6l3 3"/><path d="M18 7v4M6 17v-4"/>',fv:'<path d="M12 20.5C5 15 2.5 11.5 2.5 8.2 2.5 5.4 4.6 3.5 7 3.5c2 0 3.8 1.1 5 3 1.2-1.9 3-3 5-3 2.4 0 4.5 1.9 4.5 4.7 0 3.3-2.5 6.8-9.5 12.3z"/>',bk:'<path d="M12 20.5C5 15 2.5 11.5 2.5 8.2 2.5 5.4 4.6 3.5 7 3.5c2 0 3.8 1.1 5 3 1.2-1.9 3-3 5-3 2.4 0 4.5 1.9 4.5 4.7 0 3.3-2.5 6.8-9.5 12.3z"/><path class="ck" d="M12 6.5l-2 3.5 3 2-2.5 4.5"/>',bm:'<path d="M6 3h12v18l-6-4-6 4z"/>'};
 const ic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
@@ -1020,6 +1020,41 @@ ${people.length?`<div class="ibp">${people.map(n=>`<a data-c="${n}"><span class=
 updBadge()};
 function ibNew(){const b=$('ibn');b.hidden=!b.hidden;if(!b.hidden)$('nm').focus()}
 function ibFilter(v){v=v.trim().toLowerCase().replace(/^@/,'');document.querySelectorAll('.ibr').forEach(r=>r.style.display=r.dataset.s.includes(v)?'':'none')}
+
+/* ---------- Supabase: shared photo and video posts ---------- */
+let warned3=0;
+const _pull3=pull;pull=async function(){
+await _pull3();
+const r=await every(()=>sb.from('posts').select('id,media_path,media_type,fx'),['id']);
+if(r.error){if(!warned3){warned3=1;toast('Shared photos need the database update')}return}
+for(const x of r.data){if(!x.media_path)continue;const p=await get('posts','sb'+x.id);if(!p)continue;
+p.media={type:x.media_type||'image/jpeg',url:sb.storage.from('media').getPublicUrl(x.media_path).data.publicUrl,path:x.media_path};p.fx=FX[x.fx]?x.fx:'none';await put('posts',p)}};
+
+// Shrinks large photos without cropping. Redrawing also drops hidden details such as GPS location.
+function shrink(f,max){return new Promise((done,fail)=>{const i=new Image(),url=URL.createObjectURL(f);
+i.onload=()=>{const s=Math.min(1,max/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*s);c.height=Math.round(i.naturalHeight*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(url);c.toBlob(b=>b?done(b):fail(new Error('Could not use that photo')),'image/jpeg',.86)};
+i.onerror=()=>{URL.revokeObjectURL(url);fail(new Error('Could not use that photo'))};i.src=url})}
+const EXT={'image/jpeg':'jpg','image/gif':'gif','video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov'};
+
+const _sendText=send;send=async function(){
+if(busy)return;
+const f=$('f').files[0];if(!f)return _sendText();
+const text=$('tx').value.trim(),look=fx,b=$('pb');
+busy=1;if(b){b.disabled=true;b.textContent='Uploading…'}
+let path='';
+try{const file=f.type.startsWith('image/')&&f.type!=='image/gif'?await shrink(f,1600):f,type=file.type;
+if(!EXT[type])throw new Error('Use a photo, GIF, MP4, WebM or MOV file');
+if(file.size>50*1048576)throw new Error('That file is over 50 MB');
+await sync();if(!myId)throw new Error('Run the database update, then try again');
+const name=myId+'/'+Date.now()+'.'+EXT[type],up=await sb.storage.from('media').upload(name,file,{contentType:type});if(up.error)throw up.error;path=name;
+const r=await sb.from('posts').insert({body:text,media_path:path,media_type:type,fx:look}).select('id').single();if(r.error)throw r.error;
+path='';busy=0;saveDraft('');hv='feed';$('tx').value='';await sync(true);mentions(text,'sb'+r.data.id);home()}
+catch(e){if(path)await sb.storage.from('media').remove([path]);busy=0;if(b){b.disabled=false;b.textContent='Post'}toast('Post failed: '+(e.message||'check your connection'))}};
+
+const _delPost=del;del=async function(s,k){
+const p=s==='posts'&&isCloud(k)?await get('posts',k):null;
+await _delPost(s,k);
+if(p&&p.by===me&&p.media&&p.media.path)await sb.storage.from('media').remove([p.media.path])};
 
 (async()=>{try{const s=sb&&(await sb.auth.getSession()).data.session;if(s)return await enter(s.user)}catch(e){}authView()})();
 </script>
