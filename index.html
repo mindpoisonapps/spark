@@ -62,6 +62,15 @@ a:hover{color:#f3ecd2}
 .reps{margin-top:8px;border-top:1px solid var(--ln);padding-top:2px}
 .rep{padding:8px 0;font-size:14px;overflow-wrap:anywhere;border-bottom:1px dashed rgba(243,236,210,.16)}
 .rep .act{padding:2px 8px;font-size:12px}
+/* profile header: avatar overlaps the cover, action buttons sit below it (X / TikTok style) */
+.pfr{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.pfr .av.big{margin-top:-46px;flex:none;position:relative;z-index:1}
+#app .pfa{display:flex;flex-wrap:nowrap;justify-content:flex-end;align-items:center;gap:6px;padding-top:10px;min-width:0}
+#app .pfa button{flex:none;white-space:nowrap;padding:7px 16px;min-height:34px;border-radius:999px;font-size:14px;font-weight:700;box-shadow:none}
+#app .pfa button:not(.alt){background:#f3ecd2;color:#000;border-color:#f3ecd2}
+#app .pfa button.alt{background:transparent;color:var(--tx);border:1px solid var(--ln2)}
+#app .pfa button.pfb{width:34px;padding:0}
+#app .pfa button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;flex:none}
 .stats{display:flex;gap:18px;margin-top:12px;color:var(--mu);font-size:14px}
 .stats b{color:var(--tx);font-size:16px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:12px;border-radius:14px;overflow:hidden}
@@ -551,7 +560,7 @@ if(vNav&&n!==me&&!G(u,'anon')){x.visitors=[...(x.visitors||[]),{by:me,t:Date.now
 vNav=0;
 const vis=n===me?`<p class="muted">Recent visitors: ${(x.visitors||[]).slice(-5).reverse().map(v=>'@'+esc(v.by)).join(', ')||'none'}</p>`:'';
 const cu=cov(x),own=n===me,pid=x.pin&&ps.some(p=>p.id===x.pin)?x.pin:null;
-$('app').innerHTML=`<div class="card" style="padding:0;overflow:hidden"><div class="cover" style="${cu?`background-image:url(${cu})`:''}"></div><div style="padding:0 12px 12px"><div class="row" style="align-items:flex-end;margin-top:-44px">${av(n,'big')}<div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">${own?`<button class="alt" onclick="go('edit')">Edit profile</button>`:fbtn(n,u)+(((x.blocked||[]).includes(me)||(u.blocked||[]).includes(n))?'':`<button class="alt" onclick="go('chat','${n}')">Message</button>`)+`<button class="alt" onclick="blockU('${n}')">${(u.blocked||[]).includes(n)?'Unblock':'Block'}</button>`}</div></div><div class="bd" style="margin-top:8px"><b style="font-size:18px">${esc(x.dn||'')}</b> <span class="muted">@${esc(n)}</span><p>${esc(x.bio||'')}</p><p class="muted">${esc(G(x,'region')?(x.loc||'').split(',').pop().trim():x.loc||'')} ${esc(x.web||'')}</p></div>${vis}<div class="stats"><span><b>${ps.length}</b> posts</span><span><b>${x.following.length}</b> following</span><span><b>${us.filter(y=>y.following.includes(n)).length}</b> followers</span></div></div></div><div class="grid" id="g"></div><div id="list"></div>`;
+$('app').innerHTML=`<div class="card" style="padding:0;overflow:hidden"><div class="cover" style="${cu?`background-image:url(${cu})`:''}"></div><div style="padding:0 12px 12px"><div class="pfr">${av(n,'big')}<div class="pfa">${own?`<button class="alt" onclick="go('edit')">Edit profile</button>`:fbtn(n,u)+(((x.blocked||[]).includes(me)||(u.blocked||[]).includes(n))?'':`<button class="alt" onclick="go('chat','${n}')">Message</button>`)+`<button class="alt${(u.blocked||[]).includes(n)?'':' pfb'}" onclick="blockU('${n}')" ${(u.blocked||[]).includes(n)?'':'aria-label="Block @'+n+'" title="Block"'}>${(u.blocked||[]).includes(n)?'Unblock':'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>'}</button>`}</div></div><div class="bd" style="margin-top:8px"><b style="font-size:18px">${esc(x.dn||'')}</b> <span class="muted">@${esc(n)}</span><p>${esc(x.bio||'')}</p><p class="muted">${esc(G(x,'region')?(x.loc||'').split(',').pop().trim():x.loc||'')} ${esc(x.web||'')}</p></div>${vis}<div class="stats"><span><b>${ps.length}</b> posts</span><span><b>${x.following.length}</b> following</span><span><b>${us.filter(y=>y.following.includes(n)).length}</b> followers</span></div></div></div><div class="grid" id="g"></div><div id="list"></div>`;
 ps.filter(p=>p.media).forEach(p=>{const v=p.media.type.startsWith('video'),m=document.createElement(v?'video':'img');m.src=mu(p);if(v){m.muted=true;m.preload='metadata'}else{m.style.filter=FX[p.fx]||'none';m.alt='Photo by @'+p.by;m.onclick=()=>lightbox(m.src,m.style.filter)}const w=document.createElement('div');w.className='sq';w.appendChild(m);$('g').appendChild(w)});
 const ord=pid?[ps.find(p=>p.id===pid),...ps.filter(p=>p.id!==pid)]:ps;
 list(ord,own?'You have not posted yet. Your posts will show up here.':'No posts yet.',u,{pin:pid})}
