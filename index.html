@@ -288,6 +288,10 @@ body.inchat{overflow:hidden}
 body.hasme .logo .wm{display:none}
 body.hasme .meb{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='white' d='M68 8Q63 40 66 45Q70 51 96 50Q70 58 64 64Q57 71 52 96Q50 68 45 63Q40 58 18 62Q40 50 47 43Q55 34 68 8Z'/%3E%3Cpath fill='none' stroke='white' stroke-width='6' stroke-linecap='round' d='M28 40L10 31M40 27L32 8M30 76L15 89'/%3E%3C/svg%3E") center/28px no-repeat;opacity:.9}body.hasme .meb .av{display:none}
 .drp .dlg{padding:0 10px 12px;color:#fff;line-height:0}.drp .dlg svg{width:34px;height:34px;opacity:.85}
+.mhb{display:none;position:absolute;top:14px;right:max(14px,calc(50% - 246px));z-index:3;width:44px;height:44px;padding:0;border-radius:50%;background:none;border:0;box-shadow:none;align-items:center;justify-content:center;color:#fff}
+.mhb svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.mhb .bdg{top:-3px;left:auto;right:-5px}
+body.hasme.ownprof .mhb{display:flex}body.hasme.ownprof .meb{display:none!important}body.inchat .mhb{display:none!important}
 </style>
 </head>
 <body>
@@ -300,7 +304,7 @@ body.hasme .meb{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
 <button data-t="live" onclick="go('live')" aria-label="Go live"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.5"/><path d="M7.5 7.5a6 6 0 0 0 0 9M16.5 7.5a6 6 0 0 1 0 9M4.5 4.5a10 10 0 0 0 0 15M19.5 4.5a10 10 0 0 1 0 15"/></svg><span>Live</span></button>
 <button data-t="disc" onclick="go('disc')" aria-label="Discover"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Discover</span></button>
 </nav>
-<button id="meb" class="meb" hidden aria-label="Account menu" onclick="openDrawer()"></button>
+<button id="meb" class="meb" hidden aria-label="Account menu" onclick="openDrawer()"></button><button class="mhb" aria-label="Account menu" onclick="openDrawer()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="bdg" data-b="menu" hidden></i></button>
 <div id="dr" class="dr" hidden><div class="drb" onclick="closeDrawer()"></div><aside class="drp" role="dialog" aria-label="Account menu"></aside></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -1505,6 +1509,8 @@ if(r.error){off();return say('Could not save: '+r.error.message)}say('Push is on
 const _applyGP=applyG;applyG=function(u){_applyGP(u);const t=u&&u.ghost&&u.gs&&u.gs.name?u.gs.name:'Spark';if(pushT&&t!==pushT&&myId&&sb){pushT=t;sb.from('push_subscriptions').update({title:t}).eq('user_id',myId).then(()=>{})}};
 const _settingsP=settings;settings=async function(t){await _settingsP(t);if($('pushc'))pushState()};
 const _logoutP=logout;logout=function(){if(sb&&myId&&'serviceWorker' in navigator)navigator.serviceWorker.getRegistration().then(r=>r&&r.pushManager.getSubscription()).then(s=>s&&sb.from('push_subscriptions').delete().eq('endpoint',s.endpoint)).catch(()=>{});_logoutP()};
+
+const _goOP=go;go=function(t,a){_goOP(t,a);document.body.classList.toggle('ownprof',t==='prof'&&(!a||a===me))};
 
 (async()=>{try{const s=sb&&(await sb.auth.getSession()).data.session;if(s)return await enter(s.user)}catch(e){}authView()})();
 </script>
