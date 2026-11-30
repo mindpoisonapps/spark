@@ -223,6 +223,21 @@ body h1,body h2,body h3{font-family:'Bodoni Moda',Didot,Georgia,serif;font-weigh
 body nav button.on,body nav button.on:hover{color:#f3ecd2}
 #app .compose button:not([class]),#app #u~* button:first-child{background:#f3ecd2;color:#000}
 body .logo .wm{display:inline-flex;flex-direction:column;align-items:center;gap:3px}.logo .wmt{font:600 9px/1 'Inter',sans-serif;letter-spacing:.08em;text-transform:lowercase;text-shadow:none;color:#fff;opacity:.5}
+.ibh{display:flex;align-items:center;justify-content:space-between;min-height:38px;padding-left:54px;margin-bottom:14px;font-size:20px}
+#app .ibh .ibc{background:none;border:0;box-shadow:none;color:#fff;padding:6px}.ibc svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#app input.ibs{background:#1b1b1b;border:0;border-radius:999px;text-align:center;padding:10px 16px;margin:0 0 12px}
+#ibn{margin-bottom:12px}#ibn input{margin:0}
+.ibp{display:flex;gap:14px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+#app .ibp a{flex:none;width:66px;text-align:center;color:#8e8e8e;font-size:12px;cursor:pointer}.ibp a>span:last-child{display:block;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ibav{position:relative;display:inline-block}.ibp .av{width:60px;height:60px;font-size:22px;box-shadow:none}.ibav i{position:absolute;right:1px;bottom:5px;width:13px;height:13px;border-radius:50%;background:#f3ecd2;border:3px solid #000}
+.ibt{display:flex;border-bottom:1px solid #2f2f2f;margin:0 -4px}
+#app .ibt button{flex:1;background:none;border:0;border-bottom:2px solid transparent;border-radius:0;box-shadow:none;color:#8e8e8e;padding:12px}#app .ibt button.on{color:#fff;border-bottom-color:#f3ecd2}
+#app a.ibr{display:flex;gap:12px;align-items:center;padding:13px 2px;border-bottom:1px solid #222;color:#fff;cursor:pointer;text-decoration:none}
+.ibr .av{width:52px;height:52px;box-shadow:none}.ibm{flex:1;min-width:0}.ibl{display:flex;gap:5px;align-items:baseline;white-space:nowrap}
+.ibl b{overflow:hidden;text-overflow:ellipsis;font-size:15px}.ibl em{font-style:normal;color:#8e8e8e;font-size:14px;overflow:hidden;text-overflow:ellipsis;min-width:0}.ibl time{margin-left:auto;color:#8e8e8e;font-size:13px}
+.ibv{display:block;color:#8e8e8e;font-size:14px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ibr.un .ibv{color:#fff;font-weight:700}
+.ibd{flex:none;width:9px;height:9px;border-radius:50%;background:#f3ecd2}
+.ibe{text-align:center;padding:48px 24px}.ibe b{font-size:18px}.ibe p{color:#8e8e8e;font-size:14px}
 </style>
 </head>
 <body>
@@ -825,16 +840,19 @@ removeItem:k=>{try{localStorage.removeItem(k);sessionStorage.removeItem(k)}catch
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{storage:sbStore}}):null;
 const NAME_OK=/^[a-z0-9_]{3,15}$/,isCloud=id=>String(id).startsWith('sb');
 let lastSync=0,syncing=null;
+// Supabase returns a limited number of rows per request, so keep reading until a page comes back empty.
+async function every(make,order){const rows=[];for(;;){let q=make();for(const c of order)q=q.order(c,{ascending:true});const r=await q.range(rows.length,rows.length+999);if(r.error)return r;if(!r.data.length)return{data:rows,error:null};rows.push(...r.data)}}
+// Long ID lists are split up so the request address does not get too long.
+async function everyFor(ids,make,order){const rows=[];for(let i=0;i<ids.length;i+=100){const r=await every(()=>make().in('post_id',ids.slice(i,i+100)),order);if(r.error)return r;rows.push(...r.data)}return{data:rows,error:null}}
 async function pull(){
-const a=await sb.from('profiles').select('id,username');if(a.error)throw a.error;
-const b=await sb.from('posts').select('id,user_id,body,created_at').order('created_at',{ascending:false}).limit(200);if(b.error)throw b.error;
+const a=await every(()=>sb.from('profiles').select('id,username'),['id']);if(a.error)throw a.error;
+const b=await every(()=>sb.from('posts').select('id,user_id,body,created_at'),['id']);if(b.error)throw b.error;
 const names={};
 for(const r of a.data){if(!NAME_OK.test(r.username))continue;names[r.id]=r.username;if(!await U(r.username))await put('users',{name:r.username,following:[],bio:'',joined:Date.now()})}
-const seenIds=new Set();let oldest=Infinity;
-for(const r of b.data){const by=names[r.user_id];if(!by)continue;const id='sb'+r.id,t=Date.parse(r.created_at),old=await get('posts',id);seenIds.add(id);oldest=Math.min(oldest,t);
+const seenIds=new Set();
+for(const r of b.data){const by=names[r.user_id];if(!by)continue;const id='sb'+r.id,t=Date.parse(r.created_at),old=await get('posts',id);seenIds.add(id);
 await put('posts',{media:null,fx:'none',likes:[],rts:[],replies:[],...old,id,by,text:r.body,t})}
-const full=b.data.length===200;
-for(const p of await all('posts'))if(isCloud(p.id)&&!seenIds.has(p.id)&&(!full||p.t>=oldest))await tx('posts','readwrite',o=>o.delete(p.id))}
+for(const p of await all('posts'))if(isCloud(p.id)&&!seenIds.has(p.id))await tx('posts','readwrite',o=>o.delete(p.id))}
 function sync(force){if(syncing)return syncing;if(!sb||!me||(!force&&Date.now()-lastSync<5000))return Promise.resolve();
 syncing=pull().then(()=>{lastSync=Date.now()},()=>toast('Could not load shared posts. Check your connection.')).finally(()=>syncing=null);return syncing}
 const _P=P;P=async function(){await sync();return _P()};
@@ -901,7 +919,7 @@ delAcc=async function(){msg('Deleting accounts is not available in the app yet')
 const IDS={};let myId='',saving=0,warned=0;
 const _pull=pull;pull=async function(){
 await _pull();
-const a=await sb.from('profiles').select('id,username,dn,bio,pic_path,cover_path'),f=a.error?null:await sb.from('follows').select('follower,followed');
+const a=await every(()=>sb.from('profiles').select('id,username,dn,bio,pic_path,cover_path'),['id']),f=a.error?null:await every(()=>sb.from('follows').select('follower,followed'),['follower','followed']);
 if(a.error||f.error){if(!warned){warned=1;toast('Shared profiles need the database update')}return}
 const names={};for(const r of a.data)if(NAME_OK.test(r.username)){names[r.id]=r.username;IDS[r.username]=r.id;if(r.username===me)myId=r.id}
 const mine=(await U(me))||{},blocked=mine.blocked||[],cloud=new Set(Object.values(names));
@@ -949,6 +967,59 @@ await pushProfile();toast('Profile saved and shared')}
 catch(e){toast('Saved on this phone only. Open Edit profile and tap Save to retry. '+(e.message||''))}
 finally{saving=0;lastSync=0}};
 const _editP=editP;editP=async function(){await sync(true);return _editP()};
+
+/* ---------- Supabase: shared likes, reposts and replies ---------- */
+let warned2=0;
+const _pull2=pull;pull=async function(){
+await _pull2();
+const posts=(await all('posts')).filter(p=>isCloud(p.id));if(!posts.length)return;
+const ids=posts.map(p=>Number(p.id.slice(2)));
+const a=await everyFor(ids,()=>sb.from('reactions').select('post_id,user_id,kind'),['post_id','user_id','kind']),b=a.error?a:await everyFor(ids,()=>sb.from('replies').select('id,post_id,user_id,body,created_at'),['id']);
+if(a.error||b.error){if(!warned2){warned2=1;toast('Shared likes and replies need the database update')}return}
+const names={};for(const n in IDS)names[IDS[n]]=n;
+for(const old of posts){const p=await get('posts',old.id);if(!p)continue;const num=Number(p.id.slice(2));
+const who=k=>a.data.filter(r=>r.post_id===num&&r.kind===k&&names[r.user_id]).map(r=>names[r.user_id]);
+p.likes=who('like');p.rts=who('rt');p.dis=who('dis');
+p.replies=b.data.filter(r=>r.post_id===num&&names[r.user_id]).map(r=>({rid:r.id,by:names[r.user_id],text:r.body,t:Date.parse(r.created_at)}));
+await put('posts',p)}};
+
+const working=new Set();
+async function shared(key,job){if(working.has(key))return;working.add(key);
+try{if(syncing)await syncing;await job();await sync(true);rf()}catch(e){toast('That did not save: '+(e.message||'check your connection'))}finally{working.delete(key)}}
+const ok=r=>{if(r.error&&r.error.code!=='23505')throw r.error};
+function react(p,kind){const id=Number(p.id.slice(2));return shared(p.id+kind,async()=>{
+const cur=await get('posts',p.id),on=!((cur||p)[{like:'likes',rt:'rts',dis:'dis'}[kind]]||[]).includes(me);
+const drop=k=>sb.from('reactions').delete().eq('post_id',id).eq('user_id',myId).eq('kind',k);
+if(on){ok(await sb.from('reactions').insert({post_id:id,kind}));if(kind!=='rt')ok(await drop(kind==='like'?'dis':'like'));if(kind!=='dis')notify(p.by,kind==='like'?'like':'rt',p.id)}
+else ok(await drop(kind))})}
+
+const _card2=card;card=function(p,u,o){const d=_card2(p,u,o);if(!isCloud(p.id))return d;
+for(const[cls,kind]of[['.rt','rt'],['.fv','like'],['.bk','dis']])d.querySelector('.acts '+cls).onclick=()=>react(p,kind);
+const r=d.querySelector('.reps');if(r){const input=r.querySelector('.ri'),btn=r.querySelector('.sr');
+const send_=()=>{const v=input.value.trim();if(!v)return;shared(p.id+'reply',async()=>{ok(await sb.from('replies').insert({post_id:Number(p.id.slice(2)),body:v}));input.value='';notify(p.by,'reply',p.id,v);mentions(v,p.id,[p.by])})};
+btn.onclick=send_;input.onkeydown=e=>{if(e.key==='Enter')send_()};
+r.querySelectorAll('.rd').forEach(b=>b.onclick=()=>{if(b.dataset.a!=='1'){b.dataset.a='1';b.textContent='Confirm?';return}const x=p.replies[+b.dataset.i];if(x&&x.rid)shared('del'+x.rid,async()=>ok(await sb.from('replies').delete().eq('id',x.rid)))})}
+return d};
+
+/* ---------- inbox: classic list with a modern top row ---------- */
+let ibTab='main';
+inbox=async function(){
+await cacheN();const u=await U(me),ms=decoy?[]:(await msgs()).filter(m=>m.a===me||m.b===me),th={};
+ms.forEach(m=>{const o=m.a===me?m.b:m.a;(th[o]=th[o]||[]).push(m)});
+const bl=u.blocked||[],fol=(u.following||[]).filter(x=>!bl.includes(x));
+const rows=Object.keys(th).filter(o=>!bl.includes(o)).map(o=>{const l=th[o].reduce((x,y)=>y.t>x.t?y:x);return{o,l,un:th[o].filter(m=>m.b===me&&!m.read).length,req:!fol.includes(o)&&!th[o].some(m=>m.a===me)}}).sort((a,b)=>b.l.t-a.l.t);
+const reqs=rows.filter(r=>r.req).length,shown=rows.filter(r=>r.req===(ibTab==='req'));
+const people=decoy?[]:fol.slice(0,15),online={};
+for(const n of people){const x=await U(n);online[n]=!!x&&!G(x,'online')&&Date.now()-(x.seen||0)<12e4}
+$('app').innerHTML=`<div class="ibh"><b>Messages</b><button class="ibc" aria-label="New message" onclick="ibNew()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M9 15l1-4 9-9 3 3-9 9z"/></svg></button></div>
+<input id="ibq" class="ibs" type="search" placeholder="Search" aria-label="Search messages" autocomplete="off" autocapitalize="none" oninput="ibFilter(this.value)">
+<div id="ibn" hidden><div class="row"><input id="nm" placeholder="New message to @username" aria-label="New message to username" autocapitalize="none" onkeydown="if(event.key==='Enter')startChat()"><button onclick="startChat()">Chat</button></div><div class="err" id="e"></div></div>
+${people.length?`<div class="ibp">${people.map(n=>`<a data-c="${n}"><span class="ibav">${av(n)}${online[n]?'<i></i>':''}</span><span>${esc(NM[n]||n)}</span></a>`).join('')}</div>`:''}
+<div class="ibt">${[['main','Messages'],['req','Requests'+(reqs?' ('+reqs+')':'')]].map(([k,l])=>`<button class="${ibTab===k?'on':''}" aria-pressed="${ibTab===k}" onclick="ibTab='${k}';inbox()">${l}</button>`).join('')}</div>
+<div>${shown.map(r=>`<a class="ibr${r.un?' un':''}" data-c="${r.o}" data-s="${esc((r.o+' '+(NM[r.o]||'')).toLowerCase())}">${av(r.o)}<span class="ibm"><span class="ibl"><b>${esc(NM[r.o]||r.o)}</b><em>@${esc(r.o)}</em><time>${ago(r.l.t)}</time></span><span class="ibv">${r.l.a===me?'You: ':''}${esc(r.l.text)}</span></span>${r.un?`<i class="ibd" aria-label="${r.un} unread"></i>`:''}</a>`).join('')||`<div class="ibe"><b>${ibTab==='req'?'No message requests':'Your inbox is empty'}</b><p>${ibTab==='req'?'Messages from people you do not follow show up here.':'Tap the compose button to start a conversation.'}</p></div>`}</div>`;
+updBadge()};
+function ibNew(){const b=$('ibn');b.hidden=!b.hidden;if(!b.hidden)$('nm').focus()}
+function ibFilter(v){v=v.trim().toLowerCase().replace(/^@/,'');document.querySelectorAll('.ibr').forEach(r=>r.style.display=r.dataset.s.includes(v)?'':'none')}
 
 (async()=>{try{const s=sb&&(await sb.auth.getSession()).data.session;if(s)return await enter(s.user)}catch(e){}authView()})();
 </script>
