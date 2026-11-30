@@ -239,6 +239,8 @@ body .logo .wm{display:inline-flex;flex-direction:column;align-items:center;gap:
 .ibd{flex:none;width:9px;height:9px;border-radius:50%;background:#f3ecd2}
 .ibe{text-align:center;padding:48px 24px}.ibe b{font-size:18px}.ibe p{color:#8e8e8e;font-size:14px}
 .vb{display:inline-flex;flex:none;align-items:center;justify-content:center;width:16px;height:16px;margin-left:4px;border-radius:50%;font:900 11px/1 Arial,sans-serif;vertical-align:-2px}.vb.blue{background:#1d8cf0;color:#fff}.vb.gold{background:linear-gradient(135deg,#fff1b0,#d4a017 55%,#9a6f0a);color:#000}
+.adst{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.adst div{border:1px solid #2f2f2f;border-radius:12px;padding:10px 4px;text-align:center}.adst b{display:block;font-size:20px;color:#f3ecd2}.adst span{font-size:12px;color:#8e8e8e}
+.ibt+input.ibs{margin-top:12px}.adr{padding:14px 2px;border-bottom:1px solid #222}.adh{display:flex;gap:10px;align-items:center}.adh>div{min-width:0}.adh .muted{display:block;font-size:13px}.adr p{margin:8px 0;overflow-wrap:anywhere}.adr .chips{margin-top:8px;flex-wrap:wrap}.adban{font-size:11px;border:1px solid #f3ecd2;color:#f3ecd2;border-radius:6px;padding:1px 6px}
 </style>
 </head>
 <body>
@@ -1075,6 +1077,55 @@ const at=h.querySelector('.muted');if(at)at.insertAdjacentHTML('afterend',bdg(n)
 if(isAdmin&&IDS[n]){const now=BADGE[n]||'';
 h.parentElement.insertAdjacentHTML('beforeend',`<div class="chips adm" aria-label="Admin: badge"><span class="muted">Admin</span>${[['blue','Blue check'],['gold','Gold check'],['','No check']].map(([k,l])=>`<button class="${k===now?'':'alt'}" data-b="${k}">${l}</button>`).join('')}</div>`);
 h.parentElement.querySelectorAll('.adm button').forEach(b=>b.onclick=()=>shared('badge'+n,async()=>{const r=await sb.rpc('set_badge',{target:n,new_badge:b.dataset.b||null});if(r.error)throw r.error}))}};
+
+/* ---------- admin panel (every action is checked again by the database) ---------- */
+const BANNED={},PATHS={};let warned5=0,toldBan=0,adTab='users',adQ='',adTick=0;
+const _pull5=pull;pull=async function(){
+await _pull5();
+const r=await every(()=>sb.from('profiles').select('id,username,banned,pic_path,cover_path'),['id']);
+if(r.error){if(isAdmin&&!warned5){warned5=1;toast('The admin panel needs the database update')}return}
+for(const x of r.data){BANNED[x.username]=!!x.banned;PATHS[x.username]=[x.pic_path,x.cover_path].filter(Boolean)}
+if(BANNED[me]&&!toldBan){toldBan=1;toast('Your account is banned from posting and interacting')}};
+
+const _drawer=openDrawer;openDrawer=async function(){await _drawer();if(!isAdmin||decoy)return;
+$('dr').querySelector('.drp').insertAdjacentHTML('beforeend',`<button class="dri" onclick="goAdmin()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Admin</span></button>`)};
+function goAdmin(){go('home');cur=adminV;$('meb').hidden=false;document.querySelectorAll('nav button').forEach(b=>{b.classList.remove('on');b.removeAttribute('aria-current')});
+// the Home screen may still be loading, so draw the panel again shortly after
+adminV();setTimeout(()=>{if(cur===adminV&&!$('adl'))adminV()},900)}
+
+async function adminV(){
+const tick=++adTick;await sync();if(tick!==adTick||cur!==adminV)return;
+if(!isAdmin){go('home');return}
+const us=(await all('users')).filter(u=>IDS[u.name]).sort((a,b)=>a.name.localeCompare(b.name)),ps=(await all('posts')).filter(p=>isCloud(p.id)).sort((a,b)=>b.t-a.t);
+const reps=ps.flatMap(p=>(p.replies||[]).filter(r=>r.rid).map(r=>({...r,on:p.by}))).sort((a,b)=>b.t-a.t);
+if(tick!==adTick||cur!==adminV)return;
+$('app').innerHTML=`<div class="ibh"><b>Admin</b><button class="alt" onclick="sync(true).then(adminV)">Refresh</button></div>
+<div class="adst">${[[us.length,'Users'],[ps.length,'Posts'],[reps.length,'Replies'],[us.filter(u=>BANNED[u.name]).length,'Banned']].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
+<div class="ibt">${[['users','Users'],['posts','Posts'],['replies','Replies']].map(([k,l])=>`<button class="${k===adTab?'on':''}" onclick="adTab='${k}';adminV()">${l}</button>`).join('')}</div>
+<input class="ibs" id="adq" type="search" placeholder="Search" aria-label="Search" autocapitalize="none" value="${esc(adQ)}" oninput="adQ=this.value;adList()"><div id="adl"></div>`;
+window.AD={us,ps,reps};adList()}
+
+function adList(){
+const box=$('adl');if(!box)return;const q=adQ.trim().toLowerCase().replace(/^@/,''),has=s=>!q||s.toLowerCase().includes(q);
+const items=adTab==='users'?AD.us.filter(u=>has(u.name+' '+(u.dn||''))):adTab==='posts'?AD.ps.filter(p=>has(p.by+' '+p.text)):AD.reps.filter(r=>has(r.by+' '+r.text));
+box.innerHTML='';if(!items.length){box.innerHTML='<div class="ibe"><p>Nothing found.</p></div>';return}
+let shown=0;const more=()=>{box.querySelector('.admore')?.remove();
+for(const x of items.slice(shown,shown+=50)){const d=document.createElement('div');d.className='adr';const who=adTab==='users'?x.name:x.by;
+const head=`<div class="adh">${av(who)}<div><b>${dl(who)}</b>${BANNED[who]?' <span class="adban">Banned</span>':''}<span class="muted">${adTab==='users'?esc(x.bio||''):ago(x.t)+(adTab==='replies'?' · on @'+esc(x.on)+"'s post":'')}</span></div></div>`;
+d.innerHTML=head+(adTab==='users'?'':`<p>${esc(x.text)||'<span class="muted">(no text)</span>'}</p>${x.media?`<a href="${esc(x.media.url||'#')}" target="_blank" rel="noopener">View ${x.media.type.startsWith('video')?'video':'photo'}</a>`:''}`)+'<div class="chips"></div>';
+const row=d.querySelector('.chips'),btn=(label,job,sure)=>{const b=document.createElement('button');b.className='alt';b.textContent=label;let armed_=!sure;b.onclick=()=>{if(!armed_){armed_=1;b.textContent='Tap again to confirm';return}job()};row.appendChild(b)};
+const act=(key,job)=>shared('ad'+key,job),call=async(f,a)=>{const r=await sb.rpc(f,a);if(r.error)throw r.error};
+if(adTab==='users'){
+btn('Open profile',()=>go('prof',who));
+for(const[k,l]of[['blue','Blue check'],['gold','Gold check']])if(BADGE[who]!==k)btn(l,()=>act('b'+who,()=>call('set_badge',{target:who,new_badge:k})));
+if(BADGE[who])btn('Remove check',()=>act('b'+who,()=>call('set_badge',{target:who,new_badge:null})));
+if(who!==me){btn(BANNED[who]?'Unban':'Ban',()=>act('ban'+who,()=>call('admin_ban',{target:who,ban:!BANNED[who]})),!BANNED[who]);
+btn('Reset profile',()=>act('rs'+who,async()=>{const files=PATHS[who]||[];await call('admin_reset_profile',{target:who});if(files.length){const r=await sb.storage.from('avatars').remove(files);if(r.error)throw r.error}
+const u=await U(who);for(const k of['pic','cover'])for(const s of['','T','Path','Up'])delete u[k+s];if(who!==me){u.dn='';u.bio=''}await put('users',u)}),true)}}
+else if(adTab==='posts')btn('Delete post',()=>act('p'+x.id,async()=>{await call('admin_delete_post',{pid:Number(x.id.slice(2))});if(x.media&&x.media.path){const r=await sb.storage.from('media').remove([x.media.path]);if(r.error)toast('Post deleted, but its file could not be removed')}}),true);
+else btn('Delete reply',()=>act('r'+x.rid,()=>call('admin_delete_reply',{rid:x.rid})),true);
+box.appendChild(d)}
+if(shown<items.length){const b=document.createElement('button');b.className='alt admore';b.textContent='Show more';b.onclick=more;box.appendChild(b)}};more()}
 
 (async()=>{try{const s=sb&&(await sb.auth.getSession()).data.session;if(s)return await enter(s.user)}catch(e){}authView()})();
 </script>
