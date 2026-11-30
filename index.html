@@ -222,6 +222,7 @@ body h1,body h2,body h3{font-family:'Bodoni Moda',Didot,Georgia,serif;font-weigh
 #app #nm::placeholder{color:#8e8e8e;opacity:1}
 body nav button.on,body nav button.on:hover{color:#f3ecd2}
 #app .compose button:not([class]),#app #u~* button:first-child{background:#f3ecd2;color:#000}
+body .logo .wm{display:inline-flex;flex-direction:column;align-items:center;gap:3px}.logo .wmt{font:600 9px/1 'Inter',sans-serif;letter-spacing:.08em;text-transform:lowercase;text-shadow:none;color:#fff;opacity:.5}
 </style>
 </head>
 <body>
@@ -236,6 +237,7 @@ body nav button.on,body nav button.on:hover{color:#f3ecd2}
 </nav>
 <button id="meb" class="meb" hidden aria-label="Account menu" onclick="openDrawer()"></button>
 <div id="dr" class="dr" hidden><div class="drb" onclick="closeDrawer()"></div><aside class="drp" role="dialog" aria-label="Account menu"></aside></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const cv=document.getElementById('bg'),cx=cv.getContext('2d');
 let W,H,stars=[];
@@ -260,9 +262,9 @@ const tx=async(s,m,f)=>{const d=await dbp;return new Promise((ok,no)=>{const t=d
 const put=(s,v)=>tx(s,'readwrite',o=>o.put(v));
 const get=(s,k)=>tx(s,'readonly',o=>o.get(k));
 const all=s=>tx(s,'readonly',o=>o.getAll());
-const del=(s,k)=>{if(s==='posts'&&MU[k]){URL.revokeObjectURL(MU[k]);delete MU[k]}return tx(s,'readwrite',o=>o.delete(k))};
+let del=(s,k)=>{if(s==='posts'&&MU[k]){URL.revokeObjectURL(MU[k]);delete MU[k]}return tx(s,'readwrite',o=>o.delete(k))};
 const hash=async s=>{if(window.crypto&&crypto.subtle){return[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('')}let h=5381;for(const c of s)h=((h<<5)+h+c.charCodeAt(0))|0;return String(h)};
-const WM='<span class="wm" role="img" aria-label="Spark"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M68 8Q63 40 66 45Q70 51 96 50Q70 58 64 64Q57 71 52 96Q50 68 45 63Q40 58 18 62Q40 50 47 43Q55 34 68 8Z"/><path fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" d="M28 40L10 31M40 27L32 8M30 76L15 89"/></svg></span>';
+const WM='<span class="wm" role="img" aria-label="Spark"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M68 8Q63 40 66 45Q70 51 96 50Q70 58 64 64Q57 71 52 96Q50 68 45 63Q40 58 18 62Q40 50 47 43Q55 34 68 8Z"/><path fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" d="M28 40L10 31M40 27L32 8M30 76L15 89"/></svg><span class="wmt" aria-hidden="true">spark</span></span>';
 const $=id=>document.getElementById(id);
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lk=s=>esc(s).replace(/(^|\s)#(\w+)/g,'$1<a data-h="$2">#$2</a>').replace(/(^|\s)@(\w+)/g,'$1<a data-u="$2">@$2</a>');
@@ -286,7 +288,7 @@ function saveDraft(v){if(decoy)return;try{v?localStorage.setItem(DK(),v):localSt
 const tog=(a,x)=>a.includes(x)?a.filter(y=>y!==x):[...a,x];
 const FX={none:'none',mono:'grayscale(1)',sepia:'sepia(.8) contrast(1.1)',warm:'saturate(1.6) contrast(1.1) hue-rotate(-12deg)',cool:'saturate(1.3) hue-rotate(25deg) brightness(1.05)'};
 const U=n=>get('users',n);
-const P=async()=>{const us=await all('users'),by=Object.fromEntries(us.map(x=>[x.name,x])),M=by[me]||{},mw=M.muted||[];us.forEach(x=>NM[x.name]=x.dn||'');refreshAv(us);
+let P=async()=>{const us=await all('users'),by=Object.fromEntries(us.map(x=>[x.name,x])),M=by[me]||{},mw=M.muted||[];us.forEach(x=>NM[x.name]=x.dn||'');refreshAv(us);
 return decoy?[]:(await all('posts')).map(p=>({likes:[],rts:[],replies:[],fx:'none',...p})).filter(p=>{const a=by[p.by];if(!a)return false;if(p.by===me)return true;if((M.blocked||[]).includes(p.by)||(a.blocked||[]).includes(me))return false;if(a.protect&&!(M.following||[]).includes(p.by))return false;return!mw.some(w=>p.text.toLowerCase().includes(w))}).sort((a,b)=>b.t-a.t)};
 const fbtn=(n,u)=>{const f=u.following.includes(n);return`<button class="${f?'alt':''}" onclick="follow('${n}')">${f?'Following':'Follow'}</button>`};
 let me=null,cur=()=>{},fx='none',opn=new Set(),edt=new Set(),vNav=0,hv='feed',PV='',busy=0,mSig='';
@@ -304,7 +306,7 @@ function remPref(){try{return localStorage.getItem('vs_rem')!=='0'}catch(e){retu
 function authView(){
 applySet(null);
 $('nav').hidden=true;$('meb').hidden=true;closeDrawer();document.body.classList.remove('hasme');
-$('app').innerHTML=`<div class="logo" style="margin-top:28px">${WM}</div><p class="muted" style="margin:-6px 2px 16px">Your little corner of the night.</p><div class="card"><input id="u" placeholder="Username" autocapitalize="none" autocomplete="username" aria-label="Username" value="${esc(lastU())}" onkeydown="if(event.key==='Enter')$('p').focus()"><input id="p" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')auth(0)"><label class="chk"><input id="rm" type="checkbox" ${remPref()?'checked':''}>Remember me on this device</label><div class="err" id="e"></div><div class="row"><button onclick="auth(0)">Log in</button><button class="alt" onclick="auth(1)">Sign up</button></div><p class="muted">Accounts live on this device until you add a backend.</p></div>`}
+$('app').innerHTML=`<div class="logo" style="margin-top:28px">${WM}</div><div class="card"><input id="u" placeholder="Username" autocapitalize="none" autocomplete="username" aria-label="Username" value="${esc(lastU())}" onkeydown="if(event.key==='Enter')$('p').focus()"><input id="p" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')auth(0)"><label class="chk"><input id="rm" type="checkbox" ${remPref()?'checked':''}>Remember me on this device</label><div class="err" id="e"></div><div class="row"><button onclick="auth(0)">Log in</button><button class="alt" onclick="auth(1)">Sign up</button></div><p class="muted">Accounts live on this device until you add a backend.</p></div>`}
 async function auth(signup){
 const n=$('u').value.trim().toLowerCase(),p=$('p').value;
 if(!/^[a-z0-9_]{3,15}$/.test(n))return $('e').textContent='Username: 3-15 letters, numbers or _';
@@ -815,8 +817,140 @@ async function bkInit(){try{const b=await bkOpen();if(!b)return;const s=await b.
 const _auth=auth;auth=async function(s){await _auth(s);if(me)bkSave(me,true)};
 const _logout=logout;logout=function(){const n=me;_logout();bkSave(n,false)};
 document.querySelectorAll('nav button>span:not(.pl)').forEach(s=>{const t=s.textContent;if(!t.trim())return;s.innerHTML=[...t].map((c,i)=>`<i class="m${i%3}" aria-hidden="true">${c}</i>`).join('')});
-(async()=>{let n=loadSess();
-if(n&&await U(n)){me=n;go('home');bkSave(n,true)}else{authView();bkInit()}})();
+/* ---------- Supabase: shared sign-up, login and text posts ---------- */
+const SB_URL='https://vnxuntcypcgkmtblljdf.supabase.co',SB_KEY='sb_publishable_ooY8EMfEBzD4sOFdqCeIeA_a78taOz8';
+const sbStore={getItem:k=>{try{return sessionStorage.getItem(k)||localStorage.getItem(k)}catch(e){return null}},
+setItem:(k,v)=>{try{const keep=remPref();(keep?sessionStorage:localStorage).removeItem(k);(keep?localStorage:sessionStorage).setItem(k,v)}catch(e){}},
+removeItem:k=>{try{localStorage.removeItem(k);sessionStorage.removeItem(k)}catch(e){}}};
+const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{storage:sbStore}}):null;
+const NAME_OK=/^[a-z0-9_]{3,15}$/,isCloud=id=>String(id).startsWith('sb');
+let lastSync=0,syncing=null;
+async function pull(){
+const a=await sb.from('profiles').select('id,username');if(a.error)throw a.error;
+const b=await sb.from('posts').select('id,user_id,body,created_at').order('created_at',{ascending:false}).limit(200);if(b.error)throw b.error;
+const names={};
+for(const r of a.data){if(!NAME_OK.test(r.username))continue;names[r.id]=r.username;if(!await U(r.username))await put('users',{name:r.username,following:[],bio:'',joined:Date.now()})}
+const seenIds=new Set();let oldest=Infinity;
+for(const r of b.data){const by=names[r.user_id];if(!by)continue;const id='sb'+r.id,t=Date.parse(r.created_at),old=await get('posts',id);seenIds.add(id);oldest=Math.min(oldest,t);
+await put('posts',{media:null,fx:'none',likes:[],rts:[],replies:[],...old,id,by,text:r.body,t})}
+const full=b.data.length===200;
+for(const p of await all('posts'))if(isCloud(p.id)&&!seenIds.has(p.id)&&(!full||p.t>=oldest))await tx('posts','readwrite',o=>o.delete(p.id))}
+function sync(force){if(syncing)return syncing;if(!sb||!me||(!force&&Date.now()-lastSync<5000))return Promise.resolve();
+syncing=pull().then(()=>{lastSync=Date.now()},()=>toast('Could not load shared posts. Check your connection.')).finally(()=>syncing=null);return syncing}
+const _P=P;P=async function(){await sync();return _P()};
+
+authView=function(){
+applySet(null);
+$('nav').hidden=true;$('meb').hidden=true;closeDrawer();document.body.classList.remove('hasme');
+$('app').innerHTML=`<div class="logo" style="margin-top:28px">${WM}</div><div class="card"><input id="u" placeholder="Username" autocapitalize="none" autocomplete="username" aria-label="Username" value="${esc(lastU())}" onkeydown="if(event.key==='Enter')$('p').focus()"><input id="p" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')auth(0)"><label class="chk"><input id="rm" type="checkbox" ${remPref()?'checked':''}>Remember me on this device</label><div class="err" id="e"></div><div class="row"><button onclick="auth(0)">Log in</button><button class="alt" onclick="auth(1)">Sign up</button></div></div>`};
+
+async function enter(user,typed){
+const f=await sb.from('profiles').select('username').eq('id',user.id).maybeSingle();if(f.error)throw f.error;
+let n=f.data&&f.data.username;
+if(!n){n=typed||(user.user_metadata||{}).username||'';
+if(!NAME_OK.test(n))throw new Error('Type a username (3-15 letters, numbers or _), then tap Log in');
+const r=await sb.from('profiles').insert({id:user.id,username:n});
+if(r.error)throw r.error.code==='23505'?new Error('That username is taken. Type account with another name'):r.error}
+if(!NAME_OK.test(n))throw new Error('This account has an invalid username');
+if(!await U(n))await put('users',{name:n,following:[],bio:'',joined:Date.now()});
+me=n;lastSync=0;saveSess(n,remPref());go('home')}
+
+let authing=0;
+auth=async function(signup){
+if(authing)return;
+const say=t=>{const e=$('e');if(e)e.textContent=t};
+if(!sb)return say('Could not reach the server. Check your connection and refresh.');
+const password=$('p').value,n=$('u').value.trim().toLowerCase();
+if(!NAME_OK.test(n))return say('Username: 3-15 letters, numbers or _');
+if(password.length<6)return say('Password needs 6 or more characters');
+// Supabase needs an email, so build a placeholder from the username. It receives no mail.
+const email=n+'@mindpoisonapps.github.io';
+try{localStorage.setItem('vs_rem',$('rm').checked?'1':'0')}catch(e){}
+authing=1;say('Please wait…');
+try{const r=signup?await sb.auth.signUp({email,password,options:{data:{username:n}}}):await sb.auth.signInWithPassword({email,password});
+if(r.error){const m=r.error.message||'';throw /already registered/i.test(m)?new Error('That username is taken'):/invalid login/i.test(m)?new Error('Wrong username or password'):r.error}
+if(!r.data.session)return say('Setup needed: turn off "Confirm email" in Supabase');
+await enter(r.data.user,n)}catch(e){say(e.message||'Something went wrong')}finally{authing=0}};
+
+const _logout0=logout;logout=function(){if(sb)sb.auth.signOut({scope:'local'});_logout0()};
+
+const _send=send;send=async function(){
+if(busy)return;
+const text=$('tx').value.trim(),f=$('f').files[0];
+if(f){toast('Photo and video posts stay on this phone for now');return _send()}
+if(!text)return;
+busy=1;const b=$('pb');if(b)b.disabled=true;
+const r=await sb.from('posts').insert({body:text}).select('id').single();
+busy=0;
+if(r.error){if(b)b.disabled=false;return toast('Post failed: '+r.error.message)}
+saveDraft('');hv='feed';$('tx').value='';await sync(true);mentions(text,'sb'+r.data.id);home()};
+
+const _del=del;del=async function(s,k){
+if(s==='posts'&&isCloud(k)){const p=await get('posts',k);if(p&&p.by===me){const r=await sb.from('posts').delete().eq('id',String(k).slice(2));if(r.error){toast('Delete failed: '+r.error.message);throw r.error}}}
+return _del(s,k)};
+
+const _card=card;card=function(p,u,o){const d=_card(p,u,o);if(isCloud(p.id)){const e=d.querySelector('.ed');if(e)e.hidden=true}return d};
+
+savePw=async function(){const n=$('p1').value;if(n.length<6)return msg('New password needs 6 or more characters');if(n!==$('p2').value)return msg('New passwords do not match');
+const email=(await sb.auth.getUser()).data.user.email,c=await sb.auth.signInWithPassword({email,password:$('p0').value});if(c.error)return msg('Current password is wrong');
+const r=await sb.auth.updateUser({password:n});msg(r.error?r.error.message:'Password changed',!r.error)};
+renameU=async function(){msg('Username changes are not available yet');return false};
+delAcc=async function(){msg('Deleting accounts is not available in the app yet')};
+
+/* ---------- Supabase: shared profiles, pictures and follows ---------- */
+const IDS={};let myId='',saving=0,warned=0;
+const _pull=pull;pull=async function(){
+await _pull();
+const a=await sb.from('profiles').select('id,username,dn,bio,pic_path,cover_path'),f=a.error?null:await sb.from('follows').select('follower,followed');
+if(a.error||f.error){if(!warned){warned=1;toast('Shared profiles need the database update')}return}
+const names={};for(const r of a.data)if(NAME_OK.test(r.username)){names[r.id]=r.username;IDS[r.username]=r.id;if(r.username===me)myId=r.id}
+const mine=(await U(me))||{},blocked=mine.blocked||[],cloud=new Set(Object.values(names));
+for(const r of a.data){const n=names[r.id];if(!n)continue;const own=n===me,got={};
+for(const[k,col]of[['pic','pic_path'],['cover','cover_path']]){const path=r[col],old=await U(n);if(path&&(!old[k]||old[k+'Path']!==path)){const d=await sb.storage.from('avatars').download(path);if(!d.error)got[k]={blob:d.data,path}}}
+const u=await U(n),keep=own&&(saving||u.dirty);
+if(!keep){
+for(const[k,col]of[['pic','pic_path'],['cover','cover_path']]){if(got[k]){u[k]=got[k].blob;u[k+'Path']=u[k+'T']=u[k+'Up']=got[k].path}else if(!r[col]&&u[k+'Path']){delete u[k];delete u[k+'T'];delete u[k+'Path'];delete u[k+'Up']}}
+for(const k of['dn','bio'])if(!own||r[k]||u.synced){u[k]=r[k]||''}
+if(own&&(r.dn||r.bio))u.synced=1}
+let fl=f.data.filter(x=>x.follower===r.id&&names[x.followed]).map(x=>names[x.followed]);
+if(own)fl=fl.filter(x=>!blocked.includes(x));else if(blocked.includes(n))fl=fl.filter(x=>x!==me);
+u.following=[...fl,...(u.following||[]).filter(x=>!cloud.has(x))];
+NM[n]=u.dn||'';await put('users',u)}
+refreshAv(await all('users'))};
+
+async function cloudFollow(n,on){const r=on?await sb.from('follows').insert({followed:IDS[n]}):await sb.from('follows').delete().eq('follower',myId).eq('followed',IDS[n]);
+if(r.error&&r.error.code!=='23505')throw r.error}
+const folBusy=new Set();
+follow=async function(n){if(folBusy.has(n))return;folBusy.add(n);
+try{await sync();const u=await U(me),on=!u.following.includes(n);
+if(IDS[n]&&myId)await cloudFollow(n,on);
+const v=await U(me);v.following=v.following.filter(x=>x!==n);if(on)v.following.push(n);await put('users',v);if(on)notify(n,'follow');lastSync=0;rf()}
+catch(e){toast('Could not update follow: '+(e.message||'check your connection'))}finally{folBusy.delete(n)}};
+
+const _blockU=blockU;blockU=async function(n){const u=await U(me);if(!(u.blocked||[]).includes(n)&&IDS[n]&&myId){try{await cloudFollow(n,false)}catch(e){return toast('Could not block. Check your connection.')}}await _blockU(n);lastSync=0};
+
+async function pushProfile(){
+const u=await U(me),row={dn:(u.dn||'').slice(0,30),bio:(u.bio||'').slice(0,80)},old=[],done={};
+for(const[k,col]of[['pic','pic_path'],['cover','cover_path']]){
+if(u[k]&&u[k+'Up']!==u[k+'T']){const type=u[k].type||'image/jpeg',path=myId+'/'+k+'-'+Date.now();const r=await sb.storage.from('avatars').upload(path,u[k],{contentType:type});if(r.error)throw r.error;row[col]=path;done[k]=path;if(u[k+'Path'])old.push(u[k+'Path'])}
+else if(!u[k]&&(u.rm||{})[k]){row[col]=null;if(u[k+'Path'])old.push(u[k+'Path'])}}
+const r=await sb.from('profiles').update(row).eq('id',myId).select('id').single();if(r.error)throw r.error;
+const v=await U(me);for(const k of['pic','cover']){if(done[k]){v[k+'Path']=done[k];v[k+'T']=v[k+'Up']=done[k]}else if((v.rm||{})[k]){delete v[k+'Path'];delete v[k+'Up']}}
+delete v.rm;delete v.dirty;v.synced=1;await put('users',v);
+if(old.length)await sb.storage.from('avatars').remove(old)}
+
+const _saveEdit=saveEdit;saveEdit=async function(){
+if(saving||busy)return;saving=1;
+try{if(syncing)await syncing;
+const removed=['pic','cover'].filter(k=>k in EP&&!EP[k]),added=['pic','cover'].filter(k=>EP[k]);
+const before=await U(me);before.dirty=1;before.rm={...(before.rm||{})};removed.forEach(k=>before.rm[k]=1);added.forEach(k=>delete before.rm[k]);await put('users',before);
+await _saveEdit();
+await pushProfile();toast('Profile saved and shared')}
+catch(e){toast('Saved on this phone only. Open Edit profile and tap Save to retry. '+(e.message||''))}
+finally{saving=0;lastSync=0}};
+const _editP=editP;editP=async function(){await sync(true);return _editP()};
+
+(async()=>{try{const s=sb&&(await sb.auth.getSession()).data.session;if(s)return await enter(s.user)}catch(e){}authView()})();
 </script>
 </body>
 </html>
