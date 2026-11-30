@@ -1476,7 +1476,7 @@ e.innerHTML=r.length?'<div class="sec">Live now</div>'+r.map(([k,m])=>`<button c
 lobby().then(()=>{LOBBY.cb=draw;draw()})};
 
 /* ---------- no-log session and neutral push notifications ---------- */
-const VAPID_PUBLIC='';/* paste your VAPID public key here (see push-setup.sql and send-push/) */
+const VAPID_PUBLIC='BFFcQ8SsLfjWwMoYmn_zJAAkpcqxbIlShYjsiqrpkgQ8fZ8jpyZicm6TMlVcZ-3jQZi2xnfKBBj50LvcIDtAqzs';/* paste your VAPID public key here (see push-setup.sql and send-push/) */
 let pushT='';
 const nolog=()=>!!(me&&G(GS,'nolog'));
 function nologApply(on){if(!on||!me)return;try{localStorage.setItem('vs_rem','0');for(const k of Object.keys(localStorage))if(k.startsWith('sb-')){sessionStorage.setItem(k,localStorage.getItem(k));localStorage.removeItem(k)}localStorage.removeItem(SK);localStorage.removeItem(LU);sessionStorage.setItem(SK,me)}catch(e){}bkSave(me,false)}
