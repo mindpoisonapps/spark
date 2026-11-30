@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>Spark</title>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@500;700&family=Roboto:wght@400;500;700&family=Figtree:wght@400;700&family=Public+Sans:wght@400;700&family=Jost:wght@500&family=Yellowtail&family=Archivo+Black&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@500;700&family=Inter:wght@400;600;800&display=swap">
@@ -241,6 +241,49 @@ body .logo .wm{display:inline-flex;flex-direction:column;align-items:center;gap:
 .vb{display:inline-flex;flex:none;align-items:center;justify-content:center;width:16px;height:16px;margin-left:4px;border-radius:50%;font:900 11px/1 Arial,sans-serif;vertical-align:-2px}.vb.blue{background:#1d8cf0;color:#fff}.vb.gold{background:linear-gradient(135deg,#fff1b0,#d4a017 55%,#9a6f0a);color:#000}
 .adst{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.adst div{border:1px solid #2f2f2f;border-radius:12px;padding:10px 4px;text-align:center}.adst b{display:block;font-size:20px;color:#f3ecd2}.adst span{font-size:12px;color:#8e8e8e}
 .ibt+input.ibs{margin-top:12px}.adr{padding:14px 2px;border-bottom:1px solid #222}.adh{display:flex;gap:10px;align-items:center}.adh>div{min-width:0}.adh .muted{display:block;font-size:13px}.adr p{margin:8px 0;overflow-wrap:anywhere}.adr .chips{margin-top:8px;flex-wrap:wrap}.adban{font-size:11px;border:1px solid #f3ecd2;color:#f3ecd2;border-radius:6px;padding:1px 6px}
+.stats span.tap{cursor:pointer}
+.sh{position:fixed;inset:0;z-index:30;background:#000;overflow-y:auto}.shin{max-width:600px;margin:0 auto;padding:8px 16px 40px}
+.shh{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;text-align:center;border-bottom:1px solid #1f1f1f;margin:0 -16px 8px;padding:0 8px 8px}.shh b{font-weight:600;font-size:16px}
+#app .ico,.sh .ico{background:none;border:0;box-shadow:none;padding:8px;color:#fff;line-height:0;min-width:0}.ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.sh .ibt{display:flex;border-bottom:1px solid #1f1f1f;margin:0 -16px 12px}.sh .ibt button{flex:1;background:none;border:0;border-bottom:1px solid transparent;border-radius:0;box-shadow:none;color:#8e8e8e;font-weight:500;padding:12px}.sh .ibt button.on{color:#fff;border-bottom-color:#f3ecd2}
+.sh input.ibs{width:100%;box-sizing:border-box;background:#121212;border:1px solid #222;border-radius:10px;padding:9px 14px;margin:0 0 6px}
+.pr{display:flex;align-items:center;gap:10px;padding:10px 0}.pr a{display:flex;flex:1;min-width:0;gap:12px;align-items:center;color:#fff;cursor:pointer}.pr .av{width:46px;height:46px;box-shadow:none}.pr a>span:last-child{min-width:0;overflow:hidden}.pr b{font-weight:500;font-size:15px}.pr em{display:block;font-style:normal;color:#8e8e8e;font-size:13px}
+#app .thin,.sh .thin{flex:none;background:transparent;border:1px solid #3a3a3a;border-radius:8px;box-shadow:none;color:#fff;font-size:13px;font-weight:500;padding:6px 14px;min-height:0}#app .thin.fill,.sh .thin.fill{background:#f3ecd2;border-color:#f3ecd2;color:#000}
+.pymk{border-top:1px solid #1f1f1f;border-bottom:1px solid #1f1f1f;padding:12px 0 6px;margin:4px 0 12px}.pyh{display:flex;justify-content:space-between;align-items:center;gap:8px}.pyh b{font-weight:600;font-size:14px}
+#app .lnk{background:none;border:0;box-shadow:none;padding:2px 0;min-height:0;color:#f3ecd2;font-size:12px;font-weight:500}
+.pyr{display:flex;gap:10px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}.pyc{position:relative;flex:none;width:140px;border:1px solid #242424;border-radius:12px;padding:16px 8px 12px;text-align:center}.pyc a{display:block;color:#fff;cursor:pointer}.pyc .av{width:64px;height:64px;font-size:22px;margin:0 auto 8px;box-shadow:none}.pyc b{display:block;font-weight:500;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pyc>span{display:block;color:#8e8e8e;font-size:11px;min-height:30px;margin:3px 0 8px}#app .pyc .thin{width:100%}#app .pyc .pyx{position:absolute;top:2px;right:2px;background:none;border:0;box-shadow:none;color:#8e8e8e;font-size:12px;padding:5px 7px;min-height:0}
+.pye{color:#8e8e8e;font-size:12px;margin:8px 0}
+.shp{padding:20px 4px;font-size:14px;line-height:1.6;color:#ccc}
+.ch{display:flex;flex-direction:column;height:calc(100vh - 112px);height:calc(100dvh - 112px - env(safe-area-inset-bottom))}
+.chh{display:flex;align-items:center;gap:4px;padding-bottom:8px;border-bottom:1px solid #1f1f1f}#app a.chw{display:flex;flex:1;min-width:0;align-items:center;gap:10px;color:#fff;cursor:pointer}.chw .av{width:34px;height:34px;font-size:14px;box-shadow:none}.chw>span:last-child{min-width:0;line-height:1.25}.chn{display:flex;align-items:center}.chn b{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chs{display:flex;gap:6px;color:#8e8e8e;font-size:12px}
+.chl{flex:1;min-height:0;overflow-y:auto;padding:4px 0}
+.chi{display:flex;flex-direction:column;align-items:center;padding:26px 0 22px}.chi .av{width:84px;height:84px;font-size:30px;box-shadow:none;margin-bottom:10px}.chi b{font-weight:600;font-size:17px}.chi>span:not(.av){color:#8e8e8e;font-size:13px;margin:2px 0 12px}
+#app .chl .bub{max-width:76%;margin:2px 0;padding:8px 13px;border:1px solid #2a2a2a;border-radius:19px;background:transparent;box-shadow:none;color:#fff;font-size:14.5px;font-weight:400;line-height:1.4}#app .chl .bub.mine{background:#f3ecd2;border-color:#f3ecd2;color:#000}#app .chl .bub .muted{font-size:10px!important;color:#8e8e8e;margin-top:2px;opacity:.9}#app .chl .bub.mine .muted{color:#555}.chl .empty{border:0;background:none;font-size:13px;padding:8px}
+.chc{display:flex;align-items:center;border:1px solid #2f2f2f;border-radius:999px;padding:2px 6px 2px 16px;margin-top:8px}#app .chc input{flex:1;min-width:0;background:none;border:0;box-shadow:none;margin:0;padding:10px 0;font-size:15px}#app .chc button{background:none;border:0;box-shadow:none;color:#f3ecd2;font-weight:600;font-size:14px;padding:8px 12px}#app .chc button:disabled{color:#555;opacity:1}
+/* nothing is drawn inside the message bar: only the outer pill */
+#app .chc input,#app .chc input:focus,#app .chc input:focus-visible,#app .chc input:active{-webkit-appearance:none;appearance:none;background:transparent!important;border:0!important;border-radius:0!important;outline:0!important;box-shadow:none!important;-webkit-tap-highlight-color:transparent}
+.chc:focus-within{border-color:#4a4a4a}
+.nmto{display:flex;align-items:center;gap:10px;border-bottom:1px solid #1f1f1f;margin:-8px -16px 0;padding:4px 16px}.nmto>span{font-weight:600;font-size:15px}
+.sh .nmto input,.sh .nmto input:focus,.sh .nmto input:focus-visible{-webkit-appearance:none;appearance:none;flex:1;min-width:0;width:auto;margin:0;padding:13px 0;font-size:15px;color:#fff;background:transparent!important;border:0!important;border-radius:0!important;outline:0!important;box-shadow:none!important;-webkit-tap-highlight-color:transparent}
+.nml{font-weight:600;font-size:14px;margin:14px 0 4px}
+/* full-screen chat with the typing bar at the very bottom */
+body.inchat nav,body.inchat .meb{display:none!important}
+body.inchat{overflow:hidden}
+#app .ch{position:fixed;inset:0;z-index:5;height:auto;max-width:600px;margin:0 auto;background:#000;box-sizing:border-box;padding:env(safe-area-inset-top) 0 0}
+#app .chh{padding:9px 8px;gap:2px}#app .chh .ico{padding:9px}.ch .ico svg{width:25px;height:25px;stroke-width:1.5}
+#app .chl{padding:4px 12px 8px}
+#app .chc{margin:0;gap:8px;border:0;border-radius:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#000}
+#app .chc #mt,#app .chc #mt:focus,#app .chc #mt:focus-visible{background:#16181c!important;border-radius:999px!important;padding:11px 16px;height:42px;box-sizing:border-box;font-size:15px}
+#app .chc button{flex:none;width:36px;height:36px;min-height:0;padding:0;border-radius:50%;background:#f3ecd2;display:flex;align-items:center;justify-content:center}
+#app .chc button svg{width:20px;height:20px;fill:none;stroke:#000;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#app .chc button:disabled{display:none}
+.mr{display:flex;align-items:flex-end;gap:8px;margin-bottom:2px}.mr.me{justify-content:flex-end}.mr.end{margin-bottom:12px}
+.mc{display:flex;flex-direction:column;align-items:flex-start;max-width:76%}.me .mc{align-items:flex-end}
+.ma{flex:none;width:28px}.ma .av{width:28px;height:28px;font-size:12px;box-shadow:none}.them.end .ma{margin-bottom:17px}
+#app .chl .mc .bub{max-width:100%;margin:0;padding:9px 14px;border:0;border-radius:20px;background:#202327;color:#fff;font-size:15px}
+#app .chl .mc .bub.mine{background:#f3ecd2;color:#000}
+.me.end .bub{border-bottom-right-radius:5px!important}.them.end .bub{border-bottom-left-radius:5px!important}
+.mt_{font-size:11px;color:#71767b;margin-top:3px;line-height:14px}
 </style>
 </head>
 <body>
@@ -1244,6 +1287,107 @@ const _logoutAll=logout;logout=function(){clearTimeout(udTimer);udFor='';udLast=
 
 // Check for new activity while the app is open.
 setInterval(()=>{if(me&&!document.hidden)sync(true)},30000);
+
+/* ---------- followers and following lists ---------- */
+const BACK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+function sheet(title,body){closeSheet();const o=document.createElement('div');o.className='sh';o.id='sh';o.setAttribute('role','dialog');o.setAttribute('aria-label',title);
+o.innerHTML=`<div class="shin"><div class="shh"><button class="ico" aria-label="Back" onclick="closeSheet()">${BACK}</button><b>${esc(title)}</b><span></span></div>${body}</div>`;document.body.appendChild(o);return o}
+function closeSheet(){const o=$('sh');if(o)o.remove()}
+const _goS=go;go=function(t,a){closeSheet();document.body.classList.remove('inchat');return _goS(t,a)};
+const _logoutS=logout;logout=function(){closeSheet();document.body.classList.remove('inchat');_logoutS()};
+async function listData(n,tab){const u=await U(me),us=await all('users'),x=us.find(y=>y.name===n),bl=u.blocked||[];
+const names=tab==='ing'?(x&&x.following)||[]:us.filter(y=>y.following.includes(n)).map(y=>y.name);
+return{u,us,people:names.filter(m=>!bl.includes(m)&&us.some(y=>y.name===m)).sort()}}
+async function followList(n,tab){
+sheet('@'+n,`<div class="ibt"><button data-t="ers">Followers</button><button data-t="ing">Following</button></div><input class="ibs" id="flq" type="search" placeholder="Search" aria-label="Search this list" autocapitalize="none"><div id="fll"></div>`);
+const box=$('sh');const draw=async()=>{const{u,people}=await listData(n,tab);if($('sh')!==box)return;
+box.querySelectorAll('.ibt button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+const q=$('flq').value.trim().toLowerCase().replace(/^@/,''),list_=people.filter(m=>(m+' '+(NM[m]||'')).toLowerCase().includes(q));
+$('fll').innerHTML=list_.map(m=>`<div class="pr"><a data-n="${m}">${av(m)}<span><b>${esc(NM[m]||m)}</b>${bdg(m)}<em>@${esc(m)}</em></span></a>${m===me?'':`<button class="thin${u.following.includes(m)?'':' fill'}" data-f="${m}">${u.following.includes(m)?'Unfollow':'Follow'}</button>`}</div>`).join('')||`<div class="ibe"><p>${q?'No matches.':tab==='ing'?'Not following anyone yet.':'No followers yet.'}</p></div>`;
+$('fll').querySelectorAll('a[data-n]').forEach(a=>a.onclick=()=>go('prof',a.dataset.n));
+$('fll').querySelectorAll('button[data-f]').forEach(b=>b.onclick=async()=>{b.disabled=true;await follow(b.dataset.f);await draw()})};
+box.querySelectorAll('.ibt button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()});$('flq').oninput=draw;draw()}
+
+/* ---------- people you may know ---------- */
+UDK.push('pymkHide');
+let VIEWS={},NEAR=[],areaOn=false,peopleReady=false;
+const _pullP=pull;pull=async function(){
+await _pullP();
+const v=await every(()=>sb.from('profile_views').select('viewer,viewed,viewed_at'),['viewer','viewed']),on=v.error?v:await sb.rpc('area_on'),nr=on.error?on:await sb.rpc('nearby_people');
+if(v.error||on.error||nr.error){peopleReady=false;return need('suggestions',v.error||on.error||nr.error)}
+const names=namesById();VIEWS={};
+for(const x of v.data)if(x.viewed===myId&&names[x.viewer])VIEWS[names[x.viewer]]=Date.parse(x.viewed_at);
+areaOn=on.data===true;NEAR=(nr.data||[]).map(r=>names[typeof r==='string'?r:r.nearby_people]).filter(Boolean);peopleReady=true;
+const u=await U(me);u.visitors=Object.entries(VIEWS).sort((a,b)=>a[1]-b[1]).slice(-30).map(([by,t])=>({by,t}));await put('users',u)};
+
+const _profP=prof;prof=async function(n){
+const visiting=vNav;await _profP(n);
+const spans=document.querySelectorAll('#app .stats span');
+if(spans.length===3)[[1,'ing'],[2,'ers']].forEach(([i,t])=>{const s=spans[i];s.className='tap';s.tabIndex=0;s.setAttribute('role','button');s.onclick=()=>followList(n,t);s.onkeydown=e=>{if(e.key==='Enter')followList(n,t)}});
+if(visiting&&n!==me&&!decoy&&peopleReady&&IDS[n]){const u=await U(me);if(!G(u,'anon')&&!(u.set||{}).noViews&&!(u.blocked||[]).includes(n))await sb.rpc('record_view',{target:IDS[n]})}};
+
+async function suggestions(){const u=await U(me),skip=new Set([me,...u.following,...(u.blocked||[]),...(u.pymkHide||[])]),why={};
+for(const n of Object.keys(VIEWS).sort((a,b)=>VIEWS[b]-VIEWS[a]))why[n]=['Viewed your profile'];
+for(const n of NEAR)(why[n]=why[n]||[]).push('Near you');
+const out=[];for(const[n,r]of Object.entries(why)){const x=await U(n);if(x&&!skip.has(n)&&!BANNED[n]&&!(x.blocked||[]).includes(me))out.push({n,why:r.join(' · ')})}
+return{u,out:out.slice(0,20)}}
+
+async function pymk(before,parent){
+if(!me||decoy||!peopleReady)return;const{u,out}=await suggestions();
+if(!parent.isConnected||parent.querySelector('.pymk'))return;
+const d=document.createElement('section');d.className='pymk';const hideViews=(u.set||{}).noViews;
+d.innerHTML=`<div class="pyh"><b>People you may know</b><button class="lnk" data-a="area">${areaOn?'Turn off nearby':'Find people nearby'}</button></div>
+${out.length?`<div class="pyr">${out.map(s=>`<div class="pyc"><button class="pyx" aria-label="Dismiss @${s.n}" data-x="${s.n}">✕</button><a data-n="${s.n}">${av(s.n)}<b>${esc(NM[s.n]||s.n)}${bdg(s.n)}</b></a><span>${s.why}</span><button class="thin fill" data-f="${s.n}">Follow</button></div>`).join('')}</div>`:'<p class="pye">No suggestions yet.</p>'}
+<p class="pye">${hideViews?'Your profile visits are private.':'People can see when you visit their profile.'} <button class="lnk" data-a="views">${hideViews?'Share my visits':'Hide my visits'}</button></p>`;
+parent.insertBefore(d,before);
+d.querySelectorAll('a[data-n]').forEach(a=>a.onclick=()=>go('prof',a.dataset.n));
+d.querySelectorAll('[data-f]').forEach(b=>b.onclick=async()=>{b.disabled=true;await follow(b.dataset.f)});
+d.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{const m=await U(me);m.pymkHide=[...new Set([...(m.pymkHide||[]),b.dataset.x])];await put('users',m);b.closest('.pyc').remove()});
+d.querySelector('[data-a=views]').onclick=async()=>{const m=await U(me),off=!(m.set||{}).noViews;
+if(off){const r=await sb.from('profile_views').delete().eq('viewer',myId);if(r.error)return toast('Could not update. Try again.')}
+m.set={...(m.set||{}),noViews:off};await put('users',m);rf()};
+d.querySelector('[data-a=area]').onclick=nearbyToggle}
+
+async function nearbyToggle(){
+const done=async()=>{await sync(true);rf()};
+if(areaOn){const r=await sb.rpc('stop_area');if(r.error)return toast('Could not turn it off. Try again.');return done()}
+const o=sheet('People nearby',`<div class="shp"><p>Spark will use your location to suggest others who also turned this on, within roughly 20 miles.</p><p>Only a rough map area is saved, never your exact spot. Those people can tell you are in their general area.</p><p>It lasts 7 days, and you can turn it off at any time.</p><button class="thin fill" id="nbyes">Turn on</button></div>`);
+$('nbyes').onclick=()=>{if(!navigator.geolocation)return toast('Location is not available here');$('nbyes').disabled=true;
+navigator.geolocation.getCurrentPosition(async p=>{
+// Round on the phone first, so the exact position is never sent.
+const mid=v=>(Math.floor(v*10)+.5)/10,r=await sb.rpc('share_area',{lat:mid(p.coords.latitude),lng:mid(p.coords.longitude)});
+closeSheet();if(r.error)return toast(r.error.message);await done()},
+()=>{closeSheet();toast('Location was not allowed')},{enableHighAccuracy:false,timeout:15000,maximumAge:600000})}}
+
+const _homeP=home;home=async function(){await _homeP();const l=$('list');if(l&&hv==='feed')await pymk(l,l.parentElement)};
+const _searchP=runSearch;runSearch=async function(raw){await _searchP(raw);const r=$('res');if(r&&!raw.trim()&&sTab==='all')await pymk(r.firstChild,r)};
+
+/* ---------- chat and new message screens ---------- */
+const PHONE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h3l2 5-2.500 1.500a12 12 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/></svg>',CAM='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10.500l5-3v9l-5-3"/></svg>';
+chat=async function(n){
+await cacheN();const x=await U(n);if(!x||decoy){go('inbox');return}
+$('app').innerHTML=`<div class="ch"><header class="chh"><button class="ico" aria-label="Back to messages" onclick="go('inbox')">${BACK}</button><a class="chw" data-u="${n}">${av(n)}<span><span class="chn"><b>${esc(NM[n]||n)}</b>${bdg(n)}</span><span class="chs"><span>@${esc(n)}</span><span id="ps"></span></span></span></a><button class="ico" aria-label="Voice call" onclick="call('${n}',0)">${PHONE}</button><button class="ico" aria-label="Video call" onclick="call('${n}',1)">${CAM}</button></header><div id="ml" class="chl"></div><div class="chc"><input id="mt" maxlength="500" placeholder="Message…" aria-label="Message @${n}" autocomplete="off" onkeydown="if(event.key==='Enter')sendM('${n}')" oninput="this.nextElementSibling.disabled=!this.value.trim()"><button disabled aria-label="Send" onclick="sendM('${n}')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></div>`;document.body.classList.add('inchat');
+mSig='';await drawM(n);tm=setInterval(()=>drawM(n),3000)};
+const _drawS=drawM;drawM=async function(n){await _drawS(n);const l=$('ml'),t=$('mt');if(!l||!t)return;
+if(!t.value)t.nextElementSibling.disabled=true;
+// group messages: one time stamp per run, and a small photo beside the other person's last bubble
+const rows=[...l.children].filter(r=>r.querySelector(':scope>.bub'));
+if(rows.length&&!rows[0].classList.contains('mr')){const side=r=>r.querySelector('.bub').classList.contains('mine');
+rows.forEach((r,i)=>{const mine=side(r),end=!rows[i+1]||side(rows[i+1])!==mine,time=r.querySelector('.bub>.muted'),col=document.createElement('div');
+r.className='mr '+(mine?'me':'them')+(end?' end':'');col.className='mc';col.appendChild(r.querySelector('.bub'));if(time){time.className='mt_';if(end)col.appendChild(time);else time.remove()}
+r.appendChild(col);if(!mine)r.insertAdjacentHTML('afterbegin',`<span class="ma">${end?av(n):''}</span>`)});
+l.scrollTop=l.scrollHeight}
+if(!l.querySelector('.chi'))l.insertAdjacentHTML('afterbegin',`<div class="chi">${av(n)}<b>${esc(NM[n]||n)}</b><span>@${esc(n)}</span><a class="thin" data-u="${n}">View profile</a></div>`)};
+
+ibNew=async function(){
+const u=await U(me),us=(await all('users')).filter(x=>x.name!==me&&IDS[x.name]&&!(u.blocked||[]).includes(x.name)&&!(x.blocked||[]).includes(me));
+sheet('New message',`<div class="nmto"><span>To:</span><input id="nmq" placeholder="Search by name or username" aria-label="Send message to" autocapitalize="none" autocomplete="off"></div><div class="nml">Suggested</div><div id="nmr"></div>`);
+const draw=()=>{const q=$('nmq').value.trim().toLowerCase().replace(/^@/,''),f=u.following;
+const found=us.filter(x=>q?(x.name+' '+(x.dn||'')).toLowerCase().includes(q):true).sort((a,b)=>f.includes(b.name)-f.includes(a.name)||a.name.localeCompare(b.name)).slice(0,40);
+document.querySelector('.nml').textContent=q?'Results':'Suggested';
+$('nmr').innerHTML=found.map(x=>`<div class="pr"><a data-n="${x.name}">${av(x.name)}<span><b>${esc(x.dn||x.name)}</b>${bdg(x.name)}<em>@${esc(x.name)}</em></span></a></div>`).join('')||'<div class="ibe"><p>No one found.</p></div>';
+$('nmr').querySelectorAll('a[data-n]').forEach(a=>a.onclick=()=>go('chat',a.dataset.n))};
+$('nmq').oninput=draw;draw();$('nmq').focus()};
 
 (async()=>{try{const s=sb&&(await sb.auth.getSession()).data.session;if(s)return await enter(s.user)}catch(e){}authView()})();
 </script>
