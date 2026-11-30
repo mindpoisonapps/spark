@@ -238,6 +238,7 @@ body .logo .wm{display:inline-flex;flex-direction:column;align-items:center;gap:
 .ibv{display:block;color:#8e8e8e;font-size:14px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ibr.un .ibv{color:#fff;font-weight:700}
 .ibd{flex:none;width:9px;height:9px;border-radius:50%;background:#f3ecd2}
 .ibe{text-align:center;padding:48px 24px}.ibe b{font-size:18px}.ibe p{color:#8e8e8e;font-size:14px}
+.vb{display:inline-flex;flex:none;align-items:center;justify-content:center;width:16px;height:16px;margin-left:4px;border-radius:50%;font:900 11px/1 Arial,sans-serif;vertical-align:-2px}.vb.blue{background:#1d8cf0;color:#fff}.vb.gold{background:linear-gradient(135deg,#fff1b0,#d4a017 55%,#9a6f0a);color:#000}
 </style>
 </head>
 <body>
@@ -701,7 +702,7 @@ await put('stories',{id:n+Math.random().toString(36).slice(2),by:me,t:n,exp:n+86
 scClose();trayR()}catch(e){er.textContent='Could not share that story. Try a different file.';b.disabled=false}finally{busy=0}}
 
 const NM={};
-const dl=n=>NM[n]?`${esc(NM[n])} <span class="muted">@${esc(n)}</span>`:`@${esc(n)}`;
+let dl=n=>NM[n]?`${esc(NM[n])} <span class="muted">@${esc(n)}</span>`:`@${esc(n)}`;
 async function cacheN(){const us=await all('users');refreshAv(us);us.forEach(x=>NM[x.name]=x.dn||'')}
 async function renameU(){
 const n=$('nu').value.trim().toLowerCase(),pw=$('up').value,u=await U(me);
@@ -1016,7 +1017,7 @@ $('app').innerHTML=`<div class="ibh"><b>Messages</b><button class="ibc" aria-lab
 <div id="ibn" hidden><div class="row"><input id="nm" placeholder="New message to @username" aria-label="New message to username" autocapitalize="none" onkeydown="if(event.key==='Enter')startChat()"><button onclick="startChat()">Chat</button></div><div class="err" id="e"></div></div>
 ${people.length?`<div class="ibp">${people.map(n=>`<a data-c="${n}"><span class="ibav">${av(n)}${online[n]?'<i></i>':''}</span><span>${esc(NM[n]||n)}</span></a>`).join('')}</div>`:''}
 <div class="ibt">${[['main','Messages'],['req','Requests'+(reqs?' ('+reqs+')':'')]].map(([k,l])=>`<button class="${ibTab===k?'on':''}" aria-pressed="${ibTab===k}" onclick="ibTab='${k}';inbox()">${l}</button>`).join('')}</div>
-<div>${shown.map(r=>`<a class="ibr${r.un?' un':''}" data-c="${r.o}" data-s="${esc((r.o+' '+(NM[r.o]||'')).toLowerCase())}">${av(r.o)}<span class="ibm"><span class="ibl"><b>${esc(NM[r.o]||r.o)}</b><em>@${esc(r.o)}</em><time>${ago(r.l.t)}</time></span><span class="ibv">${r.l.a===me?'You: ':''}${esc(r.l.text)}</span></span>${r.un?`<i class="ibd" aria-label="${r.un} unread"></i>`:''}</a>`).join('')||`<div class="ibe"><b>${ibTab==='req'?'No message requests':'Your inbox is empty'}</b><p>${ibTab==='req'?'Messages from people you do not follow show up here.':'Tap the compose button to start a conversation.'}</p></div>`}</div>`;
+<div>${shown.map(r=>`<a class="ibr${r.un?' un':''}" data-c="${r.o}" data-s="${esc((r.o+' '+(NM[r.o]||'')).toLowerCase())}">${av(r.o)}<span class="ibm"><span class="ibl"><b>${esc(NM[r.o]||r.o)}</b>${bdg(r.o)}<em>@${esc(r.o)}</em><time>${ago(r.l.t)}</time></span><span class="ibv">${r.l.a===me?'You: ':''}${esc(r.l.text)}</span></span>${r.un?`<i class="ibd" aria-label="${r.un} unread"></i>`:''}</a>`).join('')||`<div class="ibe"><b>${ibTab==='req'?'No message requests':'Your inbox is empty'}</b><p>${ibTab==='req'?'Messages from people you do not follow show up here.':'Tap the compose button to start a conversation.'}</p></div>`}</div>`;
 updBadge()};
 function ibNew(){const b=$('ibn');b.hidden=!b.hidden;if(!b.hidden)$('nm').focus()}
 function ibFilter(v){v=v.trim().toLowerCase().replace(/^@/,'');document.querySelectorAll('.ibr').forEach(r=>r.style.display=r.dataset.s.includes(v)?'':'none')}
@@ -1055,6 +1056,25 @@ const _delPost=del;del=async function(s,k){
 const p=s==='posts'&&isCloud(k)?await get('posts',k):null;
 await _delPost(s,k);
 if(p&&p.by===me&&p.media&&p.media.path)await sb.storage.from('media').remove([p.media.path])};
+
+/* ---------- verification badges (the database decides who can give them) ---------- */
+const BADGE={};let isAdmin=false,warned4=0;
+const bdg=n=>BADGE[n]?`<span class="vb ${BADGE[n]}" role="img" aria-label="${BADGE[n]==='gold'?'Gold':'Blue'} check" title="${BADGE[n]==='gold'?'Gold':'Blue'} check">✓</span>`:'';
+const _dl=dl;dl=n=>_dl(n)+bdg(n);
+const _pull4=pull;pull=async function(){
+await _pull4();
+const r=await every(()=>sb.from('profiles').select('id,username,badge'),['id']),a=r.error?r:await sb.rpc('is_admin');
+if(r.error||a.error){isAdmin=false;if(!warned4){warned4=1;toast('Badges need the database update')}return}
+isAdmin=a.data===true;
+for(const n in BADGE)delete BADGE[n];
+for(const x of r.data)if(NAME_OK.test(x.username)&&(x.badge==='blue'||x.badge==='gold'))BADGE[x.username]=x.badge};
+const _prof=prof;prof=async function(n){
+await _prof(n);
+const h=document.querySelector('#app .card .bd');if(!h||h.querySelector('.vb'))return;
+const at=h.querySelector('.muted');if(at)at.insertAdjacentHTML('afterend',bdg(n));
+if(isAdmin&&IDS[n]){const now=BADGE[n]||'';
+h.parentElement.insertAdjacentHTML('beforeend',`<div class="chips adm" aria-label="Admin: badge"><span class="muted">Admin</span>${[['blue','Blue check'],['gold','Gold check'],['','No check']].map(([k,l])=>`<button class="${k===now?'':'alt'}" data-b="${k}">${l}</button>`).join('')}</div>`);
+h.parentElement.querySelectorAll('.adm button').forEach(b=>b.onclick=()=>shared('badge'+n,async()=>{const r=await sb.rpc('set_badge',{target:n,new_badge:b.dataset.b||null});if(r.error)throw r.error}))}};
 
 (async()=>{try{const s=sb&&(await sb.auth.getSession()).data.session;if(s)return await enter(s.user)}catch(e){}authView()})();
 </script>
