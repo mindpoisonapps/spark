@@ -618,9 +618,9 @@ $('mt').value='';mSig='';drawM(n)}
 async function call(n,v){
 const o=document.createElement('div');o.id='call';
 o.style.cssText='position:fixed;inset:0;z-index:50;background:#060606;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center';
-o.innerHTML=`${v?'<video id="lv" autoplay muted playsinline style="width:100%;max-width:360px;border-radius:12px;background:#000000"></video>':av(n)}<b style="font-size:20px">${v?'Video':'Voice'} call with @${n}</b><p class="muted" id="cs">Starting ${v?'camera':'microphone'}...</p><div class="row" style="gap:12px"><button class="alt" onclick="tgl('audio')">Mute</button>${v?`<button class="alt" onclick="tgl('video')">Camera</button>`:''}<button onclick="endCall()">End</button></div><p class="muted">Test mode: ringing another phone needs the backend. This checks your camera and mic.</p>`;
+o.innerHTML=`${v?'<video id="lv" autoplay muted playsinline style="width:100%;max-width:360px;border-radius:12px;background:#000000"></video>':av(n)}<b style="font-size:20px">${v?'Video':'Voice'} call with @${n}</b><p class="muted" id="cs">Starting ${v?'camera':'microphone'}...</p><div class="row" style="gap:12px"><button class="alt" onclick="tgl('audio')">Mute</button>${v?`<button class="alt" onclick="tgl('video')">Camera</button>`:''}<button onclick="endCall()">End</button></div><p class="muted">Test mode: calls do not ring other phones yet. This checks your camera and mic.</p>`;
 document.body.appendChild(o);
-try{ms_=await navigator.mediaDevices.getUserMedia({audio:true,video:!!v});if(v)$('lv').srcObject=ms_;$('cs').textContent='Your '+(v?'camera and mic are':'mic is')+' working. Waiting for @'+n+' (needs backend).'}catch(e){$('cs').textContent='Allow camera and microphone access to start a call.'}}
+try{ms_=await navigator.mediaDevices.getUserMedia({audio:true,video:!!v});if(v)$('lv').srcObject=ms_;$('cs').textContent='Your '+(v?'camera and mic are':'mic is')+' working. Waiting for @'+n+' (calls do not ring yet).'}catch(e){$('cs').textContent='Allow camera and microphone access to start a call.'}}
 function tgl(k){if(ms_)ms_.getTracks().filter(t=>t.kind===k).forEach(t=>t.enabled=!t.enabled)}
 function endCall(){if(ms_)ms_.getTracks().forEach(t=>t.stop());ms_=null;const c=$('call');if(c)c.remove()}
 
@@ -634,7 +634,7 @@ return[['online','Hide my online status'],['receipts','Hide read receipts (I do 
 +`<div class="sec">Auto-wipe my messages</div><select onchange="setG('wipe',this.value)">${o(['off','1h','24h','7d'],g.wipe||'off')}</select>`
 +`<div class="sec">Billing descriptor</div><select onchange="setG('bill',this.value)">${o(['VP SERVICES','DIGITAL SERVICE','GENERAL MERCHANT'],g.bill||'VP SERVICES')}</select>`
 +`<div class="sec">Panic PINs</div><input id="pn" type="password" inputmode="numeric" placeholder="Unlock PIN (4-8 digits)"><input id="dc" type="password" inputmode="numeric" placeholder="Decoy PIN (optional)"><button onclick="savePin()">Save PINs</button><p class="muted">After a panic, a calculator appears. Type your PIN and press = to return. The decoy PIN opens an empty-looking app.</p><div class="sec">One-tap delete</div><button class="alt" onclick="arm('wa',wipeAll,this)">Delete messages, posts and visitor log</button>`};
-const TR=`<div class="sec">Where your data lives</div><p>Spark now has a server. Your account, profile, posts, replies, stories, reactions, follows, alerts, messages and settings are saved in the cloud, not just on this phone. Messages are stored as plain text and are not end-to-end encrypted.</p><div class="sec">Who can see what</div><p>Admins can see users, posts and replies, and can ban accounts. Unless you turn it off in People you may know, people can see when you visit their profile. If you turn on Find people nearby, Spark saves only a rough map area (never your exact spot), for 7 days. Other people who turned it on within about 20 miles can tell you are in their general area.</p><div class="sec">Ghost Mode hides</div><p>Your online status. Read receipts you would send. Your visits to profiles (no visit is recorded). You in search results, suggestions and the map, except for people who follow you (an exact username still finds you). Your location, so only an approximate region shows. The app preview in the app switcher (best effort). The app name in the tab.</p><div class="sec">Deleting</div><p>Deleting a message you sent removes it from the server for both of you. Deleting a message you received only hides it for you, and the sender keeps their copy. Delete all my posts and Delete my account remove your posts, and the account option also removes your stories.</p><div class="sec">It does not hide</div><p>Posts and messages people already received or saw. Your posts from people who follow you. Screenshots, because browsers cannot block them. Server records kept by the host. Notifications and the home-screen icon, which web apps cannot disguise. Anyone who knows your PIN or holds your unlocked phone.</p><div class="sec">Not working yet</div><p>Voice and video calls are test mode only: they check your camera and mic but do not ring anyone. The billing descriptor setting does nothing yet because Spark has no payments. No-log sessions and neutral push notifications are still to come.</p>`;
+const TR=`<div class="sec">Where your data lives</div><p>Spark now has a server. Your account, profile, posts, replies, stories, reactions, follows, alerts, messages and settings are saved in the cloud, not just on this phone. Messages are stored as plain text and are not end-to-end encrypted.</p><div class="sec">Who can see what</div><p>Admins can see users, posts and replies, and can ban accounts. Unless you turn it off in People you may know, people can see when you visit their profile. If you turn on Find people nearby, Spark saves only a rough map area (never your exact spot), for 7 days. Other people who turned it on within about 20 miles can tell you are in their general area.</p><div class="sec">Ghost Mode hides</div><p>Your online status. Read receipts you would send. Your visits to profiles (no visit is recorded). You in search results, suggestions and the map, except for people who follow you (an exact username still finds you). Your location, so only an approximate region shows. The app preview in the app switcher (best effort). The app name in the tab.</p><div class="sec">Deleting</div><p>Deleting a message you sent removes it from the server for both of you. Deleting a message you received only hides it for you, and the sender keeps their copy. Delete all my posts and Delete my account remove your posts, and the account option also removes your stories.</p><div class="sec">It does not hide</div><p>Posts and messages people already received or saw. Your posts from people who follow you. Screenshots, because browsers cannot block them. Server records kept by the host. Notifications and the home-screen icon, which web apps cannot disguise. Anyone who knows your PIN or holds your unlocked phone.</p><div class="sec">Calls and live</div><p>Voice and video calls go directly between the two phones, and the other person must have Spark open to get the ring. Live video goes straight from your phone to each viewer, and everyone watching can see the live chat. Anyone on Spark can see that you are live and watch, except accounts you blocked. Some networks block direct connections, so a call or live can fail to connect.</p><div class="sec">Not working yet</div><p>The billing descriptor setting does nothing yet because Spark has no payments. No-log sessions and neutral push notifications are still to come.</p>`;
 
 /* watch taps in the top-right corner (the top-left now opens the account menu) */
 document.addEventListener('pointerdown',e=>{if(e.clientX<innerWidth-64||e.clientY>64||!me||locked||!G(GS,'panic'))return;const n=Date.now();tp=tp.filter(t=>n-t<900);tp.push(n);if(tp.length>=3){tp=[];panic()}},true);
@@ -846,7 +846,7 @@ if(!me||decoy)return;
 $('app').innerHTML='';liveStop();
 LS={s:null,face:'user',on:0,t0:0,tm:0,h:0,c:0};
 const o=document.createElement('div');o.id='lw';o.className='lw';
-o.innerHTML=`<video id='lvd' autoplay muted playsinline class='mir'></video><div class='lt'><span style='display:flex;gap:6px;align-items:center'><span id='lbg' class='lbg' hidden>LIVE</span><span id='ltm' class='lpill' hidden>0:00</span><span class='lpill'>Test mode</span></span><button class='lpill' onclick='liveFlip()'>Flip camera</button></div><div class='lb2'><div id='lch' class='lch' hidden></div><div id='lpre'><p id='lerr' class='err'></p><input id='ltt' maxlength='60' placeholder='Add a live title' aria-label='Live title'><button onclick='liveGo()' style='width:100%'>Go LIVE</button><p class='muted' style='margin:8px 0 0'>Test mode: nobody else can watch until there is a backend. You can try the camera, chat and hearts.</p></div><div id='lon' hidden><div class='row'><input id='lci' maxlength='100' placeholder='Say something...' aria-label='Live comment' style='margin:0' onkeydown='liveKey(event)'><button onclick='liveSay()'>Send</button><button class='alt' onclick='liveHeart()' aria-label='Send a heart'>♥</button><button onclick='liveEnd()'>End</button></div></div></div>`;
+o.innerHTML=`<video id='lvd' autoplay muted playsinline class='mir'></video><div class='lt'><span style='display:flex;gap:6px;align-items:center'><span id='lbg' class='lbg' hidden>LIVE</span><span id='ltm' class='lpill' hidden>0:00</span></span><button class='lpill' onclick='liveFlip()'>Flip camera</button></div><div class='lb2'><div id='lch' class='lch' hidden></div><div id='lpre'><p id='lerr' class='err'></p><input id='ltt' maxlength='60' placeholder='Add a live title' aria-label='Live title'><button onclick='liveGo()' style='width:100%'>Go LIVE</button><p class='muted' style='margin:8px 0 0'>Anyone on Spark can watch while you are live.</p></div><div id='lon' hidden><div class='row'><input id='lci' maxlength='100' placeholder='Say something...' aria-label='Live comment' style='margin:0' onkeydown='liveKey(event)'><button onclick='liveSay()'>Send</button><button class='alt' onclick='liveHeart()' aria-label='Send a heart'>♥</button><button onclick='liveEnd()'>End</button></div></div></div>`;
 o.onclick=e=>{if(LS&&LS.on&&!e.target.closest('.lb2')&&!e.target.closest('.lt'))liveHeart(e.clientX)};
 document.body.appendChild(o);
 await liveCam()}
@@ -1388,6 +1388,92 @@ document.querySelector('.nml').textContent=q?'Results':'Suggested';
 $('nmr').innerHTML=found.map(x=>`<div class="pr"><a data-n="${x.name}">${av(x.name)}<span><b>${esc(x.dn||x.name)}</b>${bdg(x.name)}<em>@${esc(x.name)}</em></span></a></div>`).join('')||'<div class="ibe"><p>No one found.</p></div>';
 $('nmr').querySelectorAll('a[data-n]').forEach(a=>a.onclick=()=>go('chat',a.dataset.n))};
 $('nmq').oninput=draw;draw();$('nmq').focus()};
+
+/* ---------- real calls and live: WebRTC, signalled over Supabase Realtime ---------- */
+const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'}]},OUT={},LOBBY={ch:null,p:null,cb:null,list:{}};
+let IB=null,CALL=null,INC=null,WV=null;
+const idName=id=>Object.keys(IDS).find(k=>IDS[k]===id);
+const bc=(c,event,p)=>c.send({type:'broadcast',event,payload:{...p,from:myId}});
+async function sgn(id,p){let c=OUT[id];if(!c){c=OUT[id]=sb.channel('ib:'+id);c.rdy=new Promise(ok=>c.subscribe(s=>{if(s==='SUBSCRIBED')ok(c);else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT')ok(null)}))}
+if(await c.rdy)bc(c,'sig',p);else{delete OUT[id];sb.removeChannel(c)}}
+function startIB(){if(IB||!sb||!myId)return;IB=sb.channel('ib:'+myId);IB.on('broadcast',{event:'sig'},m=>incoming(m.payload)).subscribe()}
+setInterval(()=>{if(me&&myId&&!decoy)startIB()},2000);
+const _logoutR=logout;logout=function(){endCall(1);liveClean();if(IB){sb.removeChannel(IB);IB=null}for(const k in OUT){sb.removeChannel(OUT[k]);delete OUT[k]}if(LOBBY.ch)sb.removeChannel(LOBBY.ch);LOBBY.ch=LOBBY.p=null;LOBBY.list={};_logoutR()};
+function mkPc(onIce,onTrack){const pc=new RTCPeerConnection(ICE);pc.onicecandidate=e=>e.candidate&&onIce(e.candidate.toJSON());pc.ontrack=e=>onTrack(e.streams[0]);return pc}
+async function addIce(o,c){if(o.pc.remoteDescription){try{await o.pc.addIceCandidate(c)}catch(e){}}else o.q.push(c)}
+async function flushIce(o){for(const c of o.q.splice(0))try{await o.pc.addIceCandidate(c)}catch(e){}}
+
+/* 1:1 voice and video calls */
+function callUI(n,v,s){const o=document.createElement('div');o.id='call';o.style.cssText='position:fixed;inset:0;z-index:50;background:#060606;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center';
+o.innerHTML=`<video id="rv" autoplay playsinline style="width:100%;max-width:360px;border-radius:12px;background:#000;${v?'':'position:absolute;width:1px;height:1px;opacity:0'}"></video>${v?'<video id="lv" autoplay muted playsinline style="width:110px;border-radius:10px;background:#000;position:absolute;right:16px;top:16px"></video>':av(n)}<b style="font-size:20px">${v?'Video':'Voice'} call with @${n}</b><p class="muted" id="cs">${s}</p><div class="row" style="gap:12px"><button class="alt" onclick="tgl('audio')">Mute</button>${v?'<button class="alt" onclick="tgl(\'video\')">Camera</button>':''}<button onclick="endCall()">End</button></div>`;document.body.appendChild(o)}
+function callPc(o){o.pc=mkPc(c=>sgn(o.id,{t:'ice',c}),s=>{const r=$('rv');if(r)r.srcObject=s;const e=$('cs');if(e)e.textContent='Connected'});o.s.getTracks().forEach(t=>o.pc.addTrack(t,o.s))}
+call=async function(n,v){
+if(!IDS[n]||!myId)return toast('Calls need a cloud account');if(CALL||INC)return;
+const o=CALL={id:IDS[n],n,v,pc:null,q:[],tm:0,s:null};callUI(n,v,'Starting '+(v?'camera':'microphone')+'...');
+try{o.s=await navigator.mediaDevices.getUserMedia({audio:true,video:!!v})}catch(e){const c=$('cs');if(c)c.textContent='Allow camera and microphone access to start a call.';return}
+if(CALL!==o)return o.s.getTracks().forEach(t=>t.stop());
+ms_=o.s;if(v)$('lv').srcObject=o.s;callPc(o);
+const d=await o.pc.createOffer();await o.pc.setLocalDescription(d);await sgn(o.id,{t:'offer',v:v?1:0,sdp:d.sdp});
+if(CALL!==o)return;$('cs').textContent='Ringing @'+n+'...';o.tm=setTimeout(()=>{if(CALL===o){endCall();toast('No answer')}},45000)};
+endCall=function(remote){const o=CALL;CALL=null;if(o){clearTimeout(o.tm);if(remote!==1&&o.id)sgn(o.id,{t:'end'});if(o.pc)o.pc.close()}
+if(ms_)ms_.getTracks().forEach(t=>t.stop());ms_=null;if(INC){clearTimeout(INC.tm);INC=null}['call','inc'].forEach(i=>{const e=$(i);if(e)e.remove()})};
+async function incoming(p){const f=p.from,n=idName(f);if(!n||!myId||decoy)return;
+if(p.t==='offer'){const u=await U(me);if((u.blocked||[]).includes(n))return;if(CALL||INC)return sgn(f,{t:'busy'});
+const i=INC={f,n,v:p.v,sdp:p.sdp,q:[]},o=document.createElement('div');o.id='inc';o.style.cssText='position:fixed;inset:0;z-index:60;background:#060606;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center';
+o.innerHTML=`${av(n)}<b style="font-size:20px">@${n}</b><p class="muted">Incoming ${p.v?'video':'voice'} call</p><div class="row" style="gap:12px"><button class="alt" onclick="declineCall()">Decline</button><button onclick="acceptCall()">Accept</button></div>`;document.body.appendChild(o);
+i.tm=setTimeout(()=>{if(INC===i)declineCall()},45000);return}
+if(INC&&INC.f===f){if(p.t==='ice')INC.q.push(p.c);else if(p.t==='end'){clearTimeout(INC.tm);INC=null;const e=$('inc');if(e)e.remove()}return}
+const o=CALL;if(!o||o.id!==f)return;
+if(p.t==='answer'){clearTimeout(o.tm);await o.pc.setRemoteDescription({type:'answer',sdp:p.sdp});await flushIce(o);const c=$('cs');if(c)c.textContent='Connecting...'}
+else if(p.t==='ice')await addIce(o,p.c);
+else if(p.t==='end'||p.t==='decline'||p.t==='busy'){endCall(1);toast(p.t==='busy'?'Line is busy':p.t==='decline'?'Call declined':'Call ended')}}
+async function acceptCall(){const i=INC;if(!i)return;clearTimeout(i.tm);INC=null;const d=$('inc');if(d)d.remove();
+const o=CALL={id:i.f,n:i.n,v:i.v,pc:null,q:i.q,tm:0,s:null};callUI(i.n,i.v,'Connecting...');
+try{o.s=await navigator.mediaDevices.getUserMedia({audio:true,video:!!i.v})}catch(e){sgn(i.f,{t:'decline'});endCall(1);return toast('Allow camera and microphone access to take calls')}
+if(CALL!==o)return o.s.getTracks().forEach(t=>t.stop());
+ms_=o.s;if(i.v)$('lv').srcObject=o.s;callPc(o);
+await o.pc.setRemoteDescription({type:'offer',sdp:i.sdp});await flushIce(o);const a=await o.pc.createAnswer();await o.pc.setLocalDescription(a);sgn(o.id,{t:'answer',sdp:a.sdp})}
+function declineCall(){const i=INC;if(!i)return;clearTimeout(i.tm);INC=null;const d=$('inc');if(d)d.remove();sgn(i.f,{t:'decline'})}
+
+/* live: who is live now, going live, and watching */
+function lobby(){if(!LOBBY.p)LOBBY.p=new Promise(ok=>{const c=LOBBY.ch=sb.channel('lobby',{config:{presence:{key:myId}}});
+c.on('presence',{event:'sync'},()=>{const s=c.presenceState();LOBBY.list={};for(const k in s){const m=s[k][s[k].length-1];if(m&&m.live)LOBBY.list[k]=m}if(LOBBY.cb)LOBBY.cb()}).subscribe(s=>{if(s==='SUBSCRIBED')ok(c)})});return LOBBY.p}
+function liveMsg(n,t){const c=$('lch');if(!c)return;c.insertAdjacentHTML('beforeend',`<p><span><b>${esc(n||'?')}</b> ${esc(t)}</span></p>`);c.scrollTop=c.scrollHeight}
+function liveCount(){const e=$('lbg');if(e&&LS&&LS.pcs)e.textContent='LIVE · '+Object.keys(LS.pcs).length}
+function liveClean(){const l=LS;if(l&&l.ch){const c=l.ch;l.ch=null;try{bc(c,'end',{})}catch(e){}Object.values(l.pcs||{}).forEach(o=>o.pc.close());l.pcs={};setTimeout(()=>sb.removeChannel(c),400);if(LOBBY.ch)LOBBY.ch.untrack()}
+const w=WV;if(w){WV=null;try{bc(w.ch,'sig',{t:'leave',to:w.id})}catch(e){}w.pc.close();setTimeout(()=>sb.removeChannel(w.ch),400)}}
+const _liveStopR=liveStop;liveStop=function(){liveClean();_liveStopR()};
+const _liveEndR=liveEnd;liveEnd=function(){liveClean();_liveEndR()};
+const _liveGoR=liveGo;liveGo=function(){if(!LS||!LS.s)return _liveGoR();const t=$('ltt').value.trim();_liveGoR();if(!LS||!myId)return;
+LS.pcs={};const c=LS.ch=sb.channel('lv:'+myId);
+c.on('broadcast',{event:'sig'},m=>liveSig(m.payload)).on('broadcast',{event:'chat'},m=>liveMsg(idName(m.payload.from),m.payload.x)).on('broadcast',{event:'heart'},()=>{if(LS)liveHeart(Math.random()*($('lw')?$('lw').clientWidth:300))})
+.subscribe(s=>{if(s==='SUBSCRIBED')lobby().then(l=>LS&&LS.ch&&l.track({live:1,n:me,t}))});liveCount()};
+async function liveSig(p){if(!LS||!LS.pcs||p.to!==myId)return;const v=p.from,L=LS;
+if(p.t==='join'){const n=idName(v),u=await U(me);if(!n||L.pcs[v]||(u.blocked||[]).includes(n))return;
+const o=L.pcs[v]={q:[],pc:mkPc(c=>L.ch&&bc(L.ch,'sig',{t:'ice',to:v,c}),()=>{})};
+o.pc.onconnectionstatechange=()=>{if(['failed','closed'].includes(o.pc.connectionState)&&L.pcs[v]===o){delete L.pcs[v];liveCount()}};
+L.s.getTracks().forEach(t=>o.pc.addTrack(t,L.s));const d=await o.pc.createOffer();await o.pc.setLocalDescription(d);bc(L.ch,'sig',{t:'offer',to:v,sdp:d.sdp});liveLine('@'+n+' joined',1);liveCount()}
+else if(p.t==='answer'){const o=L.pcs[v];if(o){await o.pc.setRemoteDescription({type:'answer',sdp:p.sdp});await flushIce(o)}}
+else if(p.t==='ice'){const o=L.pcs[v];if(o)await addIce(o,p.c)}
+else if(p.t==='leave'){const o=L.pcs[v];if(o){o.pc.close();delete L.pcs[v];liveCount()}}}
+const _liveSayR=liveSay;liveSay=function(){const i=$('lci'),v=i?i.value.trim():'';if(LS&&LS.ch&&v)bc(LS.ch,'chat',{x:v});_liveSayR()};
+const _liveFlipR=liveFlip;liveFlip=async function(){await _liveFlipR();if(LS&&LS.s&&LS.pcs)for(const o of Object.values(LS.pcs))for(const s of o.pc.getSenders()){const t=LS.s.getTracks().find(x=>s.track&&x.kind===s.track.kind);if(t)s.replaceTrack(t)}};
+async function watchLive(id){const n=idName(id);if(!n)return;liveStop();$('app').innerHTML='';
+const o=document.createElement('div');o.id='lw';o.className='lw';
+o.innerHTML=`<video id="wv" autoplay playsinline style="width:100%;height:100%;object-fit:cover"></video><div class="lt"><span style="display:flex;gap:6px"><span class="lbg">LIVE</span><span class="lpill">@${esc(n)}</span></span><button class="lpill" onclick="go('live')">Leave</button></div><div class="lb2"><div id="lch" class="lch"></div><div class="row"><input id="lci" maxlength="100" placeholder="Say something..." aria-label="Live comment" style="margin:0" onkeydown="if(event.key==='Enter')watchSay()"><button onclick="watchSay()">Send</button><button class="alt" onclick="watchHeart()" aria-label="Send a heart">♥</button></div></div>`;document.body.appendChild(o);
+const w=WV={id,q:[],ch:sb.channel('lv:'+id),pc:null};w.pc=mkPc(c=>bc(w.ch,'sig',{t:'ice',to:id,c}),s=>{const v=$('wv');if(v)v.srcObject=s});
+w.ch.on('broadcast',{event:'sig'},async m=>{const p=m.payload;if(WV!==w||p.to!==myId)return;
+if(p.t==='offer'){await w.pc.setRemoteDescription({type:'offer',sdp:p.sdp});await flushIce(w);const a=await w.pc.createAnswer();await w.pc.setLocalDescription(a);bc(w.ch,'sig',{t:'answer',to:id,sdp:a.sdp})}
+else if(p.t==='ice')await addIce(w,p.c)})
+.on('broadcast',{event:'chat'},m=>liveMsg(idName(m.payload.from),m.payload.x))
+.on('broadcast',{event:'end'},()=>{if(WV===w){toast('Live ended');go('live')}})
+.subscribe(s=>{if(s==='SUBSCRIBED')bc(w.ch,'sig',{t:'join',to:id})})}
+function watchSay(){const i=$('lci'),v=i?i.value.trim():'';if(!v||!WV)return;bc(WV.ch,'chat',{x:v});liveMsg(me,v);i.value=''}
+function watchHeart(){const o=$('lw');if(!o||!WV)return;bc(WV.ch,'heart',{});const f=document.createElement('span');f.className='fh';f.textContent='♥';f.style.left=(o.clientWidth-77)+'px';f.style.bottom='90px';f.style.setProperty('--dx',(Math.random()*60-30)+'px');o.appendChild(f);setTimeout(()=>f.remove(),1000)}
+const _liveVR=liveV;liveV=async function(){await _liveVR();const p=$('lpre');if(!p||!LS)return;p.insertAdjacentHTML('afterbegin','<div id="lnow"></div>');
+const draw=async()=>{const e=$('lnow');if(!e)return;const b=(await U(me)).blocked||[],r=Object.entries(LOBBY.list).filter(([k,m])=>k!==myId&&!b.includes(m.n));
+e.innerHTML=r.length?'<div class="sec">Live now</div>'+r.map(([k,m])=>`<button class="alt" style="width:100%;margin-bottom:6px" onclick="watchLive('${k}')">@${esc(m.n)}${m.t?' · '+esc(m.t):''}</button>`).join(''):''};
+lobby().then(()=>{LOBBY.cb=draw;draw()})};
 
 (async()=>{try{const s=sb&&(await sb.auth.getSession()).data.session;if(s)return await enter(s.user)}catch(e){}authView()})();
 </script>
