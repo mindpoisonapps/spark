@@ -302,6 +302,20 @@ p.agr{font-size:12px;text-align:center;margin:10px 0 0}
 .aor{display:flex;align-items:center;gap:12px;color:#8b8b8b;font-size:13px}
 .aor:before,.aor:after{content:"";flex:1;height:1px;background:rgba(255,255,255,.18)}
 html,body,input,textarea,select,button{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+html,body{overscroll-behavior-y:contain}
+#ptr{position:fixed;top:env(safe-area-inset-top,0px);left:50%;width:64px;height:64px;margin-left:-32px;z-index:60;pointer-events:none;opacity:0;transform:translateY(-70px)}
+#ptr.fin{transition:transform .35s ease,opacity .35s ease}
+#ptr svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 5px rgba(255,255,255,.85)) drop-shadow(0 0 14px rgba(255,205,110,.6))}
+#ptr .big{transform-box:fill-box;transform-origin:50% 50%;transform:rotate(calc(var(--p,0)*160deg)) scale(calc(.35 + var(--p,0)*.65))}
+#ptr .glow{transform-box:fill-box;transform-origin:50% 50%;opacity:.55}
+#ptr .st{transform-box:fill-box;transform-origin:50% 50%;opacity:0;transform:scale(0)}
+#ptr.go .big{animation:ptw 1.05s ease-in-out infinite}
+#ptr.go .glow{animation:ptg 1.05s ease-in-out infinite}
+#ptr.go .st{animation:pts 1.2s ease-in-out infinite}
+#ptr.go .s2{animation-delay:.4s}#ptr.go .s3{animation-delay:.8s}
+@keyframes ptw{0%,100%{transform:rotate(0) scale(.82);opacity:.85}45%{transform:rotate(40deg) scale(1.12);opacity:1}70%{transform:rotate(50deg) scale(.95);opacity:.92}}
+@keyframes ptg{0%,100%{transform:scale(.8);opacity:.35}45%{transform:scale(1.25);opacity:.8}}
+@keyframes pts{0%,100%{opacity:0;transform:scale(0) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
 </style>
 </head>
 <body>
@@ -1540,6 +1554,22 @@ const _expOldL=exportData;exportData=async function(){if(!sb||!myId)return _expO
 const g=async(t,c)=>(await sb.from(t).select('*').eq(c,myId)).data||[];
 const out={exported_at:new Date().toISOString(),profile:await g('profiles','id'),posts:await g('posts','user_id'),replies:await g('replies','user_id'),reactions:await g('reactions','user_id'),follows_by_me:await g('follows','follower'),followers:await g('follows','followed'),stories:await g('stories','user_id'),messages_sent:await g('messages','sender'),messages_received:await g('messages','recipient'),settings:await g('user_data','user_id')};
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:'application/json'}));a.download='my-spark-data.json';document.body.appendChild(a);a.click();a.remove();toast('Your data was downloaded')};
+
+/* ---------- pull to refresh with a sparkle ---------- */
+(function(){const el=document.createElement('div');el.id='ptr';el.setAttribute('aria-hidden','true');
+const sm='M0 -9Q1 -1 9 0Q1 1 0 9Q-1 1 -9 0Q-1 -1 0 -9Z';
+el.innerHTML='<svg viewBox="-30 -30 160 160"><defs><radialGradient id="ptg1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#fff4cf"/><stop offset="1" stop-color="#ffd36b"/></radialGradient><radialGradient id="ptg2"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><circle class="glow" cx="50" cy="50" r="46" fill="url(#ptg2)"/><g class="big"><path d="M50 2Q54 46 98 50Q54 54 50 98Q46 54 2 50Q46 46 50 2Z" fill="url(#ptg1)"/><path d="M50 -12V112M-12 50H112" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".6"/></g><g transform="translate(94 12)"><path class="st s1" d="'+sm+'" fill="#fff"/></g><g transform="translate(8 88)"><path class="st s2" d="'+sm+'" fill="#fff4cf"/></g><g transform="translate(90 92)"><path class="st s3" d="'+sm+'" fill="#fff"/></g></svg>';
+document.body.appendChild(el);
+let y0=0,d=0,on=0,busy=0;
+const skip=t=>t.closest&&t.closest('.sh,.lw,#call,#inc,#agb,.drp,textarea,input,video');
+const show=(dist,p)=>{el.style.transition='none';el.style.opacity=Math.min(1,p*1.4);el.style.transform='translateY('+(dist-52)+'px)';el.style.setProperty('--p',p)};
+addEventListener('touchstart',e=>{on=0;d=0;if(busy||!me||decoy||(window.scrollY||document.documentElement.scrollTop)>0||skip(e.target))return;y0=e.touches[0].clientY;on=1},{passive:true});
+addEventListener('touchmove',e=>{if(!on)return;const dy=e.touches[0].clientY-y0;if(dy<=0){if(d>0){d=0;show(0,0)}return}if((window.scrollY||0)>0){on=0;return}e.preventDefault();d=Math.min(dy*.5,96);show(d,Math.min(1,d/64))},{passive:false});
+addEventListener('touchend',async()=>{if(!on)return;on=0;if(d<64){el.className='fin';el.style.transition='';el.style.opacity=0;el.style.transform='translateY(-70px)';el.style.setProperty('--p',0);d=0;return}
+busy=1;el.className='go fin';el.style.transition='';el.style.transform='translateY(36px)';el.style.opacity=1;el.style.setProperty('--p',1);
+const t=Date.now();try{await sync(true)}catch(e){}try{rf()}catch(e){}
+const w=Math.max(0,1100-(Date.now()-t));setTimeout(()=>{el.className='fin';el.style.opacity=0;el.style.transform='translateY(-70px)';el.style.setProperty('--p',0);d=0;setTimeout(()=>{busy=0},380)},w)},{passive:true});
+})();
 
 (async()=>{try{const s=sb&&(await sb.auth.getSession()).data.session;if(s)return await enter(s.user)}catch(e){}authView()})();
 </script>
