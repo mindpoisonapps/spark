@@ -331,6 +331,25 @@ button,a,nav button,.act,.btn,label.chk{touch-action:manipulation}
 nav button{transition:opacity .12s ease,transform .12s ease}
 nav button:active{transform:scale(.92)}
 button:active,.btn:active{transform:scale(.97);transition:transform .08s ease}
+.xvp{position:relative;margin-top:8px;border-radius:12px;overflow:hidden;background:#000;line-height:0}
+.xvp video{display:block;width:100%;max-height:420px;margin:0;border-radius:0}
+.xvp:fullscreen{border-radius:0;display:flex;align-items:center;justify-content:center}.xvp:fullscreen video{max-height:100%;height:100%}
+.xvp svg,.tkp svg{width:22px;height:22px;fill:#fff;stroke:#fff;stroke-linecap:round}
+.xbig{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;border:0;padding:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;box-shadow:none}
+.xbig svg{width:28px;height:28px}
+.xbar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;padding:20px 8px 6px;background:linear-gradient(0deg,rgba(0,0,0,.72),transparent);opacity:0;transition:opacity .2s}
+.xvp.show .xbar{opacity:1}
+.xbar button{background:none;border:0;box-shadow:none;padding:0;width:32px;height:32px;display:flex;align-items:center;justify-content:center;flex:none}
+.xtr{position:relative;flex:1;height:24px;display:flex;align-items:center;touch-action:none;cursor:pointer}
+.xtr:before{content:"";position:absolute;left:0;right:0;height:3px;border-radius:2px;background:rgba(255,255,255,.35)}
+.xtr i{position:relative;display:block;height:3px;border-radius:2px;background:#fff;width:0}
+.xtm{color:#fff;font-size:12px;font-weight:600;min-width:34px;text-align:right}
+.tkp{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(1.35);transition:opacity .15s,transform .15s;pointer-events:none;z-index:2}
+.tkp.on{opacity:.9;transform:scale(1)}.tkp svg{width:76px;height:76px}
+.tkb{position:absolute;left:0;right:0;bottom:0;height:24px;display:flex;align-items:flex-end;touch-action:none;z-index:3}
+.tkb:before{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(255,255,255,.28);transition:height .12s}
+.tkb i{position:relative;display:block;height:2px;width:0;background:#fff;transition:height .12s}
+.tkb.drag:before,.tkb.drag i{height:6px}
 </style>
 </head>
 <body>
@@ -1587,6 +1606,37 @@ busy=1;el.className='go fin';el.style.transition='';el.style.transform='translat
 const t=Date.now();try{await sync(true)}catch(e){}try{rf()}catch(e){}
 const w=Math.max(0,1100-(Date.now()-t));setTimeout(()=>{el.className='fin';el.style.opacity=0;el.style.transform='translateY(-70px)';el.style.setProperty('--p',0);d=0;setTimeout(()=>{busy=0},380)},w)},{passive:true});
 })();
+
+/* ---------- Spark video player: X style for posts, TikTok style for shorts ---------- */
+const VI={play:'<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',pause:'<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>',mute:'<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9l5 6M21 9l-5 6" fill="none" stroke-width="2"/></svg>',vol:'<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke-width="2"/></svg>',fs:'<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke-width="2"/></svg>'};
+const vfmt=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+const vseek=(e,el,v)=>{const r=el.getBoundingClientRect(),x=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));if(v.duration)v.currentTime=x*v.duration};
+const vxo=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target.querySelector('video');if(!v)return;if(e.isIntersecting&&e.intersectionRatio>=.6){if(!v._man)v.play().catch(()=>{})}else v.pause()}),{threshold:[0,.6]});
+function xPlayer(v){if(v._xp)return;v._xp=1;v.controls=false;v.loop=true;v.muted=true;v.playsInline=true;
+const w=document.createElement('div');w.className='xvp show';v.parentNode.insertBefore(w,v);w.appendChild(v);
+w.insertAdjacentHTML('beforeend','<button class="xbig" aria-label="Play">'+VI.play+'</button><div class="xbar"><button class="xpp" aria-label="Play or pause">'+VI.pause+'</button><div class="xtr" role="slider" aria-label="Seek"><i></i></div><span class="xtm">0:00</span><button class="xmu" aria-label="Sound">'+VI.mute+'</button><button class="xfs" aria-label="Full screen">'+VI.fs+'</button></div>');
+const q=s=>w.querySelector(s),big=q('.xbig'),pp=q('.xpp'),tr=q('.xtr'),fl=tr.firstChild,tm=q('.xtm'),mu=q('.xmu');let hid;
+const wake=()=>{w.classList.add('show');clearTimeout(hid);if(!v.paused)hid=setTimeout(()=>w.classList.remove('show'),2500)},
+paint=()=>{pp.innerHTML=v.paused?VI.play:VI.pause;big.style.display=v.paused?'flex':'none';mu.innerHTML=v.muted?VI.mute:VI.vol},
+tog=e=>{e.stopPropagation();if(v.paused){v._man=0;v.play().catch(()=>{})}else{v._man=1;v.pause()}};
+v.addEventListener('play',()=>{document.querySelectorAll('.xvp video').forEach(o=>{if(o!==v)o.pause()});paint();wake()});
+v.addEventListener('pause',()=>{paint();w.classList.add('show')});
+v.addEventListener('timeupdate',()=>{const d=v.duration||0;fl.style.width=d?(v.currentTime/d*100)+'%':'0';tm.textContent=vfmt(d-v.currentTime)});
+v.addEventListener('loadedmetadata',()=>{tm.textContent=vfmt(v.duration)});
+v.addEventListener('click',tog);big.onclick=tog;pp.onclick=tog;
+tr.addEventListener('pointerdown',e=>{e.stopPropagation();tr.setPointerCapture(e.pointerId);vseek(e,tr,v);tr.onpointermove=ev=>vseek(ev,tr,v)});tr.addEventListener('pointerup',()=>{tr.onpointermove=null});tr.addEventListener('click',e=>e.stopPropagation());
+mu.onclick=e=>{e.stopPropagation();v.muted=!v.muted;paint()};
+q('.xfs').onclick=e=>{e.stopPropagation();if(w.requestFullscreen)w.requestFullscreen();else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen()};
+w.addEventListener('pointermove',wake);paint();vxo.observe(w)}
+const _cardV=card;card=function(p,u,o){const d=_cardV(p,u,o);d.querySelectorAll('.m video').forEach(xPlayer);return d};
+const _shIV=shItem;shItem=function(p){const d=_shIV(p),v=d.querySelector('video');
+d.insertAdjacentHTML('beforeend','<div class="tkp" aria-hidden="true">'+VI.play+'</div><div class="tkb" role="slider" aria-label="Seek"><i></i></div>');
+const bar=d.querySelector('.tkb'),fl=bar.firstChild,pl=d.querySelector('.tkp');
+v.addEventListener('timeupdate',()=>{const t=v.duration||0;fl.style.width=t?(v.currentTime/t*100)+'%':'0'});
+v.addEventListener('pause',()=>pl.classList.add('on'));v.addEventListener('play',()=>pl.classList.remove('on'));
+bar.addEventListener('click',e=>e.stopPropagation());
+bar.addEventListener('pointerdown',e=>{e.stopPropagation();bar.setPointerCapture(e.pointerId);bar.classList.add('drag');vseek(e,bar,v);bar.onpointermove=ev=>vseek(ev,bar,v)});
+bar.addEventListener('pointerup',()=>{bar.classList.remove('drag');bar.onpointermove=null});return d};
 
 const _goPG=go;go=function(t,a){_goPG(t,a);try{if(me&&!decoy&&t!=='live')sessionStorage.setItem('vs_page',JSON.stringify([t,a===undefined?null:a]))}catch(e){}};
 function restorePage(){try{const v=JSON.parse(sessionStorage.getItem('vs_page')||'null');if(v&&v[0]&&v[0]!=='home'&&me)go(v[0],v[1]===null?undefined:v[1])}catch(e){}}
