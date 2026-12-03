@@ -695,7 +695,7 @@ async function prof(n){
 if(pFor!==n){pTab='posts';pFor=n}
 const u=await U(me),x=await U(n);
 if(!x){$('app').innerHTML='<p class="muted">No such user.</p>';return}
-const us=await all('users'),AP=await P(),ps=AP.filter(p=>p.by===n),rp=AP.filter(q=>q.by!==n&&(q.rts||[]).includes(n)).sort((a,b)=>b.t-a.t);
+const us=await all('users'),AP=await P(),ps=AP.filter(p=>p.by===n),rp=AP.filter(q=>(q.rts||[]).includes(n)).sort((a,b)=>b.t-a.t);
 refreshAv(us);
 if(vNav&&n!==me&&!G(u,'anon')){x.visitors=[...(x.visitors||[]),{by:me,t:Date.now()}].slice(-30);await put('users',x)}
 vNav=0;
@@ -1007,6 +1007,12 @@ function shBatch(first){const S=$('sh');if(!S||!shObs)return;const a=first?shLis
 async function shAct(id,k,only){if(k==='rp'){shSheet(id);return}const f=await get('posts',id);if(!f)return;f.likes=f.likes||[];f.dis=f.dis||[];f.rts=f.rts||[];
 if(k==='bm'){const m=await U(me);m.saved=tog(m.saved||[],id);await put('users',m);shSav=new Set(m.saved);shUpd(f);return}
 if(k==='fl'){if(f.by===me)return;shKeep=1;try{await follow(f.by)}finally{shKeep=0}const m=await U(me);shFol=new Set((m&&m.following)||[]);Object.values(shPm).filter(x=>x.by===f.by).forEach(shUpd);return}
+if((k==='fv'||k==='bk'||k==='rt')&&isCloud(f.id)&&typeof sb!=='undefined'&&sb&&myId){
+if(k==='fv'&&only&&f.likes.includes(me)){shUpd(f);return}
+const g={...f,likes:[...f.likes],dis:[...f.dis],rts:[...f.rts]};
+if(k==='fv'){g.likes=tog(g.likes,me);if(g.likes.includes(me))g.dis=g.dis.filter(x=>x!==me)}else if(k==='bk'){g.dis=tog(g.dis,me);if(g.dis.includes(me))g.likes=g.likes.filter(x=>x!==me)}else g.rts=tog(g.rts,me);
+shUpd(g);shKeep=1;try{await react(f,{fv:'like',bk:'dis',rt:'rt'}[k])}finally{shKeep=0}
+const h=await get('posts',id);if(h)shUpd(h);return}
 if(k==='fv'){if(only&&f.likes.includes(me)){shUpd(f);return}f.likes=tog(f.likes,me);if(f.likes.includes(me)){f.dis=f.dis.filter(x=>x!==me);notify(f.by,'like',f.id)}}
 else if(k==='bk'){f.dis=tog(f.dis,me);if(f.dis.includes(me))f.likes=f.likes.filter(x=>x!==me)}
 else if(k==='rt'){f.rts=tog(f.rts,me);if(f.rts.includes(me))notify(f.by,'rt',f.id)}
@@ -1017,11 +1023,17 @@ function shMute(){shMuted=!shMuted;document.querySelectorAll('#sh video').forEac
 async function shSheet(id){const f=await get('posts',id);if(!f)return;const old=$('shs');if(old)old.remove();
 const o=document.createElement('div');o.id='shs';o.className='shs';document.body.appendChild(o);
 const draw=()=>{const rs=f.replies||[];o.innerHTML=`<div class='shp'><div class='row'><b>Comments ${rs.length}</b><button class='alt' data-x='1'>Close</button></div>${rs.length?rs.map(x=>`<div class='rep'><b>@${esc(x.by)}</b> ${x.t?ts(x.t):''}<div>${lk(x.text)}</div></div>`).join(''):`<p class='muted'>No comments yet. Be the first.</p>`}<div class='row' style='margin-top:10px'><input id='shi2' maxlength='140' placeholder='Add a comment' aria-label='Add a comment' style='margin:0'><button data-s='1'>Send</button></div></div>`};
-const send=async()=>{const i=$('shi2'),v=i?i.value.trim():'';if(!v)return;const g=await get('posts',id);if(!g)return;g.replies=g.replies||[];g.replies.push({by:me,text:v,t:Date.now()});await put('posts',g);notify(g.by,'reply',g.id,v);mentions(v,g.id,[g.by]);f.replies=g.replies;draw();shUpd(g);const n=$('shi2');if(n)n.focus()};
+const send=async()=>{const i=$('shi2'),v=i?i.value.trim():'';if(!v)return;const g=await get('posts',id);if(!g)return;if(isCloud(g.id)&&typeof sb!=='undefined'&&sb&&myId){const r=await sb.from('replies').insert({post_id:Number(g.id.slice(2)),body:v});if(r.error){toast('Comment failed: '+r.error.message);return}notify(g.by,'reply',g.id,v);mentions(v,g.id,[g.by]);shKeep=1;try{await sync(true)}finally{shKeep=0}const h=await get('posts',id)||g;f.replies=h.replies||[];draw();shUpd(h)}
+else{g.replies=g.replies||[];g.replies.push({by:me,text:v,t:Date.now()});await put('posts',g);notify(g.by,'reply',g.id,v);mentions(v,g.id,[g.by]);f.replies=g.replies;draw();shUpd(g)}const n=$('shi2');if(n)n.focus()};
 o.onclick=e=>{if(e.target===o||e.target.dataset.x)o.remove();else if(e.target.dataset.s)send()};
 o.onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='shi2')send()};
 draw();const n=$('shi2');if(n)n.focus()}
 async function shUp(inp){const f=inp.files[0];inp.value='';if(!f)return;if(!f.type.startsWith('video'))return toast('Pick a video');if(f.size>100*1048576)return toast('That video is over 100 MB. Pick a shorter one.');
+if(typeof sb!=='undefined'&&sb){let path='';try{if(!EXT[f.type])throw new Error('Use an MP4, WebM or MOV video');if(f.size>50*1048576)throw new Error('That video is over 50 MB');await sync();if(!myId)throw new Error('not connected to the shared database');
+const name=myId+'/'+Date.now()+'.'+EXT[f.type],up=await sb.storage.from('media').upload(name,f,{contentType:f.type});if(up.error)throw up.error;path=name;
+const r=await sb.from('posts').insert({body:'',media_path:path,media_type:f.type,fx:'none'}).select('id').single();if(r.error)throw r.error;
+path='';await sync(true);toast('Short posted');go('shorts');return}
+catch(e){if(path)await sb.storage.from('media').remove([path]).catch(()=>{});toast('Could not share it: '+(e.message||'check your connection')+'. Saved on this phone only.')}}
 await put('posts',{id:Date.now()+Math.random().toString(36).slice(2),by:me,text:'',media:f,fx:'none',likes:[],dis:[],rts:[],replies:[],t:Date.now(),short:1});toast('Short posted');go('shorts')}
 function liveStop(){if(LS){clearInterval(LS.tm);if(LS.s)LS.s.getTracks().forEach(t=>t.stop())}const o=$('lw');if(o)o.remove();LS=null}
 async function liveV(){
